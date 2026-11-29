@@ -1,0 +1,388 @@
+[
+  {
+    "id": "acad-framework-asymmetric",
+    "domain": "academic",
+    "category": "framework",
+    "title": "Asymmetric Hero Multi-Module Framework with Bottom Memory Loop",
+    "aspect": "16:9",
+    "canvas": [1600, 940],
+    "zones": [
+      {"name": "Input Context Stack", "ratio_w": 0.21, "role": "secondary", "position": "left"},
+      {"name": "Core Orchestration & Verification Engine", "ratio_w": 0.54, "role": "hero", "position": "center"},
+      {"name": "Structured Deliverables", "ratio_w": 0.25, "role": "secondary", "position": "right"},
+      {"name": "Persistent Feedback Store", "ratio_w": 0.42, "role": "auxiliary", "position": "bottom-center"}
+    ],
+    "flow": "left-to-right primary spine with closed bottom distillation return arc",
+    "micro_visuals": ["input-artifact-card", "parallel-worker-cards", "dashed-isolation-boundary", "database-cylinder", "confidence-bars"],
+    "keywords": ["multi-agent", "framework", "orchestration", "verification", "sandbox", "review", "feedback", "loop", "memory", "agent", "智能体", "框架", "协同", "闭环"]
+  },
+  {
+    "id": "acad-pipeline-two-tier",
+    "domain": "academic",
+    "category": "pipeline",
+    "title": "Four-Stage Unidirectional Pipeline Over Quantitative Comparison Band",
+    "aspect": "16:9",
+    "canvas": [1600, 940],
+    "zones": [
+      {"name": "Stage 1..4 Horizontal Spine", "ratio_h": 0.72, "role": "hero", "position": "top-full"},
+      {"name": "Repair / Refinement Feedback Arc", "ratio_h": 0.08, "role": "auxiliary", "position": "mid-bottom-right"},
+      {"name": "Quantitative Comparison Strip", "ratio_h": 0.20, "role": "evidence", "position": "bottom-full"}
+    ],
+    "flow": "strict left-to-right 4-stage progression with localized stage-4-to-3 retry arc",
+    "micro_visuals": ["thumbnail-grid", "json-schema-preview", "feature-transform-card", "decision-diamond", "mini-horizontal-bars"],
+    "keywords": ["pipeline", "stage", "end-to-end", "synthesis", "retrieval", "generation", "benchmark", "ablation", "流水线", "管线", "阶段", "端到端"]
+  },
+  {
+    "id": "acad-conceptual-contrast",
+    "domain": "academic",
+    "category": "conceptual",
+    "title": "Failure-Mode Contrast vs Proposed Mechanism with Bottom Scenario Strip",
+    "aspect": "16:10",
+    "canvas": [1600, 980],
+    "zones": [
+      {"name": "Baseline Limitations & Failure Curve", "ratio_w": 0.34, "role": "contrast", "position": "top-left"},
+      {"name": "Proposed Core Mechanism Loop", "ratio_w": 0.66, "role": "hero", "position": "top-right"},
+      {"name": "Scenario-Level Qualitative Matrix", "ratio_h": 0.24, "role": "evidence", "position": "bottom-full"}
+    ],
+    "flow": "left failure diagnosis contrasted against right cyclic mechanism, summarized in bottom 3-card strip",
+    "micro_visuals": ["sliding-window-eviction", "qualitative-decay-curve", "slot-matrix-grid", "traceback-dot-chain", "check-cross-contrast-pills"],
+    "keywords": ["conceptual", "comparison", "baseline", "versus", "vs", "memory", "forgetting", "intuition", "motivation", "contrast", "对比", "概念", "记忆", "遗忘", "原理"]
+  },
+  {
+    "id": "acad-macro-micro-zoom",
+    "domain": "academic",
+    "category": "architecture",
+    "title": "Macro Model Backbone with Zoomed-In Micro Block Breakout",
+    "aspect": "16:9",
+    "canvas": [1600, 920],
+    "zones": [
+      {"name": "Global End-to-End Backbone", "ratio_w": 0.56, "role": "primary", "position": "left"},
+      {"name": "Zoomed-In Core Module Internals", "ratio_w": 0.44, "role": "hero", "position": "right"}
+    ],
+    "flow": "left-to-right backbone with dashed zoom trapezoid expanding one critical block into tensor-level detail on right",
+    "micro_visuals": ["tensor-cuboid-stack", "attention-heatmap-grid", "math-operator-circle", "trainable-frozen-badges", "skip-connection-arc"],
+    "keywords": ["transformer", "attention", "encoder", "decoder", "layer", "block", "tensor", "neural", "zoom", "internal", "模型结构", "注意力", "网络"]
+  },
+  {
+    "id": "acad-dual-stream-fusion",
+    "domain": "academic",
+    "category": "architecture",
+    "title": "Parallel Dual-Stream Multimodal Alignment & Cross-Fusion",
+    "aspect": "16:9",
+    "canvas": [1600, 900],
+    "zones": [
+      {"name": "Modality A Stream (Top Track)", "ratio_w": 0.45, "role": "primary", "position": "top-left"},
+      {"name": "Modality B Stream (Bottom Track)", "ratio_w": 0.45, "role": "primary", "position": "bottom-left"},
+      {"name": "Cross-Modal Fusion & Alignment Hub", "ratio_w": 0.30, "role": "hero", "position": "center-right"},
+      {"name": "Downstream Heads & Loss Objectives", "ratio_w": 0.25, "role": "secondary", "position": "far-right"}
+    ],
+    "flow": "parallel horizontal dual tracks converging smoothly into central fusion hub then fanning out to task heads",
+    "micro_visuals": ["token-patch-grid", "waveform-strip", "contrastive-similarity-matrix", "loss-pill-stack", "bezier-convergence"],
+    "keywords": ["multimodal", "vision-language", "vlm", "dual-stream", "contrastive", "alignment", "fusion", "cross-attention", "audio", "video", "多模态", "双流", "融合", "对齐"]
+  },
+  {
+    "id": "acad-cyclic-rl-loop",
+    "domain": "academic",
+    "category": "framework",
+    "title": "Iterative Policy-Reward-Environment Optimization Cycle",
+    "aspect": "16:9",
+    "canvas": [1600, 900],
+    "zones": [
+      {"name": "Task / Prompt Distribution", "ratio_w": 0.18, "role": "secondary", "position": "left"},
+      {"name": "Iterative Rollout-Judge-Update Ring", "ratio_w": 0.60, "role": "hero", "position": "center"},
+      {"name": "Evaluated Policy & Safety Gate", "ratio_w": 0.22, "role": "secondary", "position": "right"}
+    ],
+    "flow": "clockwise cyclic optimization ring in center separating frozen reference policy from trainable active policy",
+    "micro_visuals": ["trajectory-rollout-strips", "reward-histogram", "preference-pair-card", "frozen-trainable-icons", "curved-ring-arrows"],
+    "keywords": ["rl", "rlhf", "dpo", "grpo", "policy", "reward", "iterative", "self-play", "optimization", "alignment", "强化学习", "迭代", "偏好", "策略"]
+  },
+  {
+    "id": "acad-hybrid-teaser",
+    "domain": "academic",
+    "category": "teaser",
+    "title": "Three-Column Visual Teaser (Problem Asset | Method Core | Outcome)",
+    "aspect": "16:9",
+    "canvas": [1600, 880],
+    "zones": [
+      {"name": "Physical / Real-World Input Scene", "ratio_w": 0.28, "role": "visual-anchor", "position": "left"},
+      {"name": "Core Algorithmic Schematic", "ratio_w": 0.44, "role": "hero", "position": "center"},
+      {"name": "Result Preview & Key Metric", "ratio_w": 0.28, "role": "evidence", "position": "right"}
+    ],
+    "flow": "narrative left-to-right teaser pairing reserved cutout illustration slots with crisp vector method schematic",
+    "micro_visuals": ["cutout-asset-slot", "mini-trajectory-overlay", "numbered-stage-badges", "compact-bar-comparison"],
+    "keywords": ["teaser", "embodied", "robot", "3d", "diffusion", "video", "generation", "editing", "showcase", "主视觉", "机器人", "扩散", "封面"]
+  },
+  {
+    "id": "acad-taxonomy-tree",
+    "domain": "academic",
+    "category": "taxonomy",
+    "title": "Top-Down Structured Survey & Benchmark Taxonomy",
+    "aspect": "16:10",
+    "canvas": [1600, 960],
+    "zones": [
+      {"name": "Root Problem Spine", "ratio_h": 0.14, "role": "header-spine", "position": "top-full"},
+      {"name": "Asymmetric Staggered Domain Quadrants", "ratio_h": 0.68, "role": "hero", "position": "middle-grid"},
+      {"name": "Cross-Cutting Evaluation & Standards Rail", "ratio_h": 0.18, "role": "foundation", "position": "bottom-full"}
+    ],
+    "flow": "top spine branching into staggered domain panels with bespoke micro-visual per quadrant over shared foundation rail",
+    "micro_visuals": ["staggered-masonry-zones", "capability-leaf-cards", "domain-mini-schematic", "foundation-cylinder-strip"],
+    "keywords": ["taxonomy", "survey", "benchmark", "landscape", "overview", "classification", "governance", "全景", "综述", "分类", "治理", "图谱"]
+  },
+  {
+    "id": "eng-gateway-tiered",
+    "domain": "engineering",
+    "category": "architecture",
+    "title": "Stateless Multi-Instance Gateway Over Decoupled Data & Telemetry Plane",
+    "aspect": "16:9",
+    "canvas": [1600, 940],
+    "zones": [
+      {"name": "Client SDKs / Callers", "ratio_w": 0.14, "role": "ingress", "position": "top-left"},
+      {"name": "Ingress Auth & Rate Guardrails", "ratio_w": 0.17, "role": "guardrail", "position": "mid-left"},
+      {"name": "Stateless Multi-Instance Core (Stacked)", "ratio_w": 0.44, "role": "hero", "position": "center"},
+      {"name": "Upstream Provider / Service Pool", "ratio_w": 0.25, "role": "egress", "position": "top-right"},
+      {"name": "Shared State, Ledger & Async Telemetry Plane", "ratio_h": 0.24, "role": "data-plane", "position": "bottom-full"}
+    ],
+    "flow": "left-to-right request path + green dashed fast-path bypass + vertical state/telemetry decoupling to bottom plane",
+    "micro_visuals": ["brand-logo-tile", "stacked-replica-layers", "token-bucket-schematic", "circuit-breaker-switch", "latency-histogram", "database-cylinder"],
+    "keywords": ["gateway", "proxy", "router", "llm", "api", "fallback", "rate-limit", "stateless", "multi-provider", "microservices", "网关", "路由", "降级", "限流", "微服务"]
+  },
+  {
+    "id": "eng-two-phase-rfc",
+    "domain": "engineering",
+    "category": "pipeline",
+    "title": "Two-Phase High-Concurrency Protocol with Dual Exception/Compensation Lanes",
+    "aspect": "16:9",
+    "canvas": [1600, 940],
+    "zones": [
+      {"name": "Ingress & Idempotency Entry", "ratio_w": 0.17, "role": "ingress", "position": "top-left"},
+      {"name": "Phase 1 Atomic In-Memory Guard (Hero)", "ratio_w": 0.50, "role": "hero", "position": "top-center"},
+      {"name": "Phase 2 Durable ACID Settlement", "ratio_w": 0.33, "role": "persistence", "position": "top-right"},
+      {"name": "Track A: Fast Idempotent Return Lane", "ratio_w": 0.46, "role": "fast-return", "position": "bottom-left"},
+      {"name": "Track B: Async Reconciliation & Rollback Lane", "ratio_w": 0.54, "role": "compensation", "position": "bottom-right"}
+    ],
+    "flow": "upper happy-path left-to-right commit spine cleanly separated from lower dashed exception and reconciliation swimlanes",
+    "micro_visuals": ["redis-keyspace-slots", "atomic-lua-fence", "ttl-lease-bar", "state-transition-pills", "mysql-table-constraints"],
+    "keywords": ["concurrency", "redis", "mysql", "idempotent", "transaction", "saga", "compensation", "rollback", "payment", "inventory", "lock", "高并发", "库存扣减", "幂等", "分布式事务", "补偿", "秒杀"]
+  },
+  {
+    "id": "eng-cloud-stack-logos",
+    "domain": "engineering",
+    "category": "architecture",
+    "title": "Cloud & Tech-Stack Topology with Official Brand Tiles and VPC Boundaries",
+    "aspect": "16:9",
+    "canvas": [1600, 900],
+    "zones": [
+      {"name": "Edge / CDN / Client Entry", "ratio_w": 0.20, "role": "ingress", "position": "left"},
+      {"name": "Cloud VPC / Public & Private Subnets", "ratio_w": 0.58, "role": "hero", "position": "center"},
+      {"name": "External SaaS & CI/CD Deploy Lane", "ratio_w": 0.22, "role": "auxiliary", "position": "right-and-bottom"}
+    ],
+    "flow": "clean orthogonal connectors routing around brand logo tiles + subtle dashed deploy/CI edges",
+    "micro_visuals": ["official-brand-tiles", "vpc-subnet-boundaries", "orthogonal-protocol-pills", "dashed-ci-deploy-edge"],
+    "keywords": ["stack", "cloud", "aws", "gcp", "azure", "vercel", "kubernetes", "k8s", "docker", "vpc", "infra", "deployment", "saas", "技术栈", "云架构", "部署", "拓扑"]
+  },
+  {
+    "id": "eng-event-streaming",
+    "domain": "engineering",
+    "category": "dataflow",
+    "title": "Event-Driven Streaming & Lakehouse Medallion Pipeline",
+    "aspect": "16:9",
+    "canvas": [1600, 900],
+    "zones": [
+      {"name": "Producers & CDC Connectors", "ratio_w": 0.20, "role": "sources", "position": "left"},
+      {"name": "Partitioned Broker & Stream Compute", "ratio_w": 0.42, "role": "hero", "position": "center"},
+      {"name": "Tiered Storage & Analytical Consumers", "ratio_w": 0.38, "role": "sinks", "position": "right"}
+    ],
+    "flow": "fan-in from multiple producers into partitioned topic lanes, streaming transforms, and fan-out to OLAP/serving sinks",
+    "micro_visuals": ["partition-offset-lanes", "brand-logo-tile", "window-aggregation-strip", "medallion-tier-cylinders", "dlq-side-branch"],
+    "keywords": ["kafka", "flink", "spark", "streaming", "cdc", "etl", "dataflow", "medallion", "lakehouse", "event", "queue", "消息队列", "流计算", "数据流", "数仓"]
+  },
+  {
+    "id": "eng-rag-serving",
+    "domain": "engineering",
+    "category": "pipeline",
+    "title": "Dual-Plane RAG Architecture (Offline Ingestion vs Online Retrieval Serving)",
+    "aspect": "16:9",
+    "canvas": [1600, 920],
+    "zones": [
+      {"name": "Offline Document Indexing & Chunking Plane", "ratio_h": 0.36, "role": "offline", "position": "top-full"},
+      {"name": "Hybrid Vector + Full-Text Index Store", "ratio_h": 0.16, "role": "bridge", "position": "middle-bridge"},
+      {"name": "Online Hybrid Retrieval, Rerank & Grounded Generation", "ratio_h": 0.48, "role": "hero", "position": "bottom-full"}
+    ],
+    "flow": "top offline ingestion writing into central hybrid index; bottom low-latency online query reading, reranking, and citing",
+    "micro_visuals": ["chunk-overlap-bars", "embedding-vector-grid", "hybrid-rrf-fusion", "rerank-score-pills", "citation-anchor-card"],
+    "keywords": ["rag", "retrieval", "embedding", "vector", "rerank", "knowledge", "search", "hybrid", "indexing", "检索增强", "向量库", "知识库", "召回", "重排"]
+  },
+  {
+    "id": "eng-sequence-protocol",
+    "domain": "engineering",
+    "category": "sequence",
+    "title": "Lifeline Protocol Sequence with Activation Bars & Alt/Retry Frames",
+    "aspect": "16:10",
+    "canvas": [1600, 960],
+    "zones": [
+      {"name": "Actor / Service Header Row", "ratio_h": 0.12, "role": "headers", "position": "top-full"},
+      {"name": "Vertical Lifelines & Ordered Message Exchange", "ratio_h": 0.88, "role": "hero", "position": "body-full"}
+    ],
+    "flow": "top-to-bottom chronological message arrows across 4-6 vertical lifelines with grouped alt/loop dashed frames",
+    "micro_visuals": ["activation-bars", "numbered-message-pills", "dashed-alt-frame", "self-call-loop", "latency-bracket"],
+    "keywords": ["sequence", "handshake", "oauth", "jwt", "tls", "rpc", "webhook", "callback", "protocol", "lifecycle", "时序图", "交互流程", "协议", "鉴权", "握手"]
+  },
+  {
+    "id": "eng-state-machine",
+    "domain": "engineering",
+    "category": "lifecycle",
+    "title": "Explicit State Machine with Guard Conditions, Retries & Terminal Outcomes",
+    "aspect": "16:9",
+    "canvas": [1600, 880],
+    "zones": [
+      {"name": "Happy-Path Primary State Spine", "ratio_h": 0.52, "role": "hero", "position": "upper-center"},
+      {"name": "Retry / Wait / Cancellation Side States", "ratio_h": 0.30, "role": "branches", "position": "lower-band"},
+      {"name": "Terminal Outcomes & Invariants Legend", "ratio_h": 0.18, "role": "terminal", "position": "right-and-bottom"}
+    ],
+    "flow": "left-to-right state progression with guard-labeled transition arcs and clear terminal double-ring states",
+    "micro_visuals": ["state-status-badges", "guard-condition-pills", "terminal-double-border", "timeout-clock-icon"],
+    "keywords": ["state", "fsm", "lifecycle", "order", "job", "task", "retry", "cancel", "workflow", "状态机", "生命周期", "订单状态", "任务状态"]
+  },
+  {
+    "id": "eng-architecture-delta",
+    "domain": "engineering",
+    "category": "comparison",
+    "title": "Synchronized Before vs After Architecture Delta with Change Ledger",
+    "aspect": "16:9",
+    "canvas": [1600, 920],
+    "zones": [
+      {"name": "Current / Legacy Topology (Muted)", "ratio_w": 0.43, "role": "before", "position": "top-left"},
+      {"name": "Target Refactored Topology (Highlighted Deltas)", "ratio_w": 0.57, "role": "hero", "position": "top-right"},
+      {"name": "Explicit Structural Delta Ledger", "ratio_h": 0.20, "role": "ledger", "position": "bottom-full"}
+    ],
+    "flow": "paired side-by-side topologies keeping unchanged nodes aligned while marking added/removed/rerouted parts explicitly",
+    "micro_visuals": ["diff-plus-minus-badges", "removed-dashed-ghost", "added-highlight-border", "delta-summary-strip"],
+    "keywords": ["migration", "refactor", "delta", "before", "after", "upgrade", "v1", "v2", "演进", "重构", "迁移", "架构升级", "对比"]
+  },
+  {
+    "id": "eng-db-erd-domains",
+    "domain": "engineering",
+    "category": "erd",
+    "title": "Domain-Grouped Physical Database Schema & Key Relationships",
+    "aspect": "16:10",
+    "canvas": [1600, 960],
+    "zones": [
+      {"name": "Core Identity / Tenant Domain Column", "ratio_w": 0.28, "role": "domain-a", "position": "left"},
+      {"name": "Transactional Core Domain Column (Hero)", "ratio_w": 0.42, "role": "hero", "position": "center"},
+      {"name": "Audit / Ledger / Analytics Domain Column", "ratio_w": 0.30, "role": "domain-c", "position": "right"}
+    ],
+    "flow": "vertical domain columns housing physical table cards (PK/FK/UK badges + types) joined by orthogonal crow-foot edges",
+    "micro_visuals": ["sql-table-header", "pk-fk-uk-badges", "crow-foot-cardinality", "domain-column-band"],
+    "keywords": ["erd", "schema", "database", "sql", "mysql", "postgres", "table", "foreign-key", "entity", "表结构", "数据库设计", "实体关系"]
+  },
+  {
+    "id": "eng-security-layers",
+    "domain": "engineering",
+    "category": "layers",
+    "title": "Defense-in-Depth Security & Trust Boundary Layered Stack",
+    "aspect": "16:9",
+    "canvas": [1600, 920],
+    "zones": [
+      {"name": "Untrusted Perimeter & Ingress Inspection", "ratio_w": 0.22, "role": "perimeter", "position": "left"},
+      {"name": "Nested Trust Zones & Compensating Controls", "ratio_w": 0.56, "role": "hero", "position": "center"},
+      {"name": "Audit, SIEM & Break-Glass Oversight", "ratio_w": 0.22, "role": "oversight", "position": "right"}
+    ],
+    "flow": "request traversing successive trust boundaries from untrusted edge through compensating security gates to protected core",
+    "micro_visuals": ["trust-boundary-fence", "shield-check-gate", "blocked-red-exit", "audit-worm-cylinder"],
+    "keywords": ["security", "zero-trust", "sandbox", "isolation", "guardrail", "rbac", "policy", "compliance", "firewall", "安全", "隔离", "护栏", "权限", "零信任"]
+  },
+  {
+    "id": "eng-observability-taxonomy",
+    "domain": "engineering",
+    "category": "taxonomy",
+    "title": "Lifecycle Ruler + Staggered 4-Domain Governance Panorama + Foundation Rail",
+    "aspect": "16:10",
+    "canvas": [1600, 972],
+    "zones": [
+      {"name": "End-to-End Lifecycle Stage Ruler", "ratio_h": 0.14, "role": "top-ruler", "position": "top-full"},
+      {"name": "Row 1 Staggered Domains (46% | 54%)", "ratio_h": 0.34, "role": "hero-row-1", "position": "upper-mid"},
+      {"name": "Row 2 Staggered Domains (54% | 46%)", "ratio_h": 0.34, "role": "hero-row-2", "position": "lower-mid"},
+      {"name": "Unified Cross-Cutting Platform Foundation", "ratio_h": 0.18, "role": "foundation", "position": "bottom-full"}
+    ],
+    "flow": "top lifecycle stages driving 4 asymmetric governance domains (each pairing 2x2 capability cards + custom micro-visual) over shared foundation",
+    "micro_visuals": ["sandbox-egress-diagram", "trace-waterfall-gantt", "policy-funnel-gate", "eval-drift-curve", "foundation-cards"],
+    "keywords": ["observability", "trace", "monitoring", "platform", "governance", "capability", "panorama", "eval", "可观测", "能力全景", "治理", "平台架构", "监控"]
+  },
+  {
+    "id": "eng-ci-cd-deployment",
+    "domain": "engineering",
+    "category": "pipeline",
+    "title": "Source-to-Production CI/CD & Progressive Canary Rollout",
+    "aspect": "16:9",
+    "canvas": [1600, 880],
+    "zones": [
+      {"name": "Commit & Static/Unit Gates", "ratio_w": 0.25, "role": "build", "position": "left"},
+      {"name": "Artifact Build & Security Sign", "ratio_w": 0.25, "role": "package", "position": "mid-left"},
+      {"name": "Progressive Canary & Auto-Rollback", "ratio_w": 0.50, "role": "hero", "position": "right"}
+    ],
+    "flow": "linear build/sign pipeline entering canary traffic-split ramp (5% -> 25% -> 100%) with automated SLO rollback loop",
+    "micro_visuals": ["traffic-split-bars", "slo-threshold-gauge", "rollback-dashed-arc", "brand-logo-tile"],
+    "keywords": ["cicd", "deploy", "canary", "release", "github-actions", "docker", "helm", "argocd", "rollback", "发布", "灰度", "流水线", "持续集成"]
+  },
+  {
+    "id": "ana-quadrant-matrix",
+    "domain": "analytical",
+    "category": "quadrant",
+    "title": "Editorial 2x2 Strategic Trade-Off / Positioning Matrix",
+    "aspect": "4:3",
+    "canvas": [1400, 960],
+    "zones": [
+      {"name": "2x2 Labeled Axis Grid", "ratio_w": 0.72, "role": "hero", "position": "left"},
+      {"name": "Decision Key & Focal Takeaways", "ratio_w": 0.28, "role": "summary", "position": "right"}
+    ],
+    "flow": "clean Cartesian crosshair dividing 4 named strategic regions with 1-2 focal entities highlighted in primary accent",
+    "micro_visuals": ["axis-arrow-crosshair", "labeled-scatter-nodes", "focal-halo-ring", "takeaway-cards"],
+    "keywords": ["quadrant", "matrix", "tradeoff", "priority", "positioning", "comparison", "象限", "矩阵", "优先级", "权衡"]
+  },
+  {
+    "id": "ana-waterfall-span",
+    "domain": "analytical",
+    "category": "waterfall",
+    "title": "Request Latency Breakdown & Nested Trace Waterfall",
+    "aspect": "16:9",
+    "canvas": [1600, 860],
+    "zones": [
+      {"name": "Span Hierarchy Column", "ratio_w": 0.30, "role": "labels", "position": "left"},
+      {"name": "Proportional Time-Axis Gantt Bars", "ratio_w": 0.70, "role": "hero", "position": "right"}
+    ],
+    "flow": "top-to-bottom parent-child nested call tree aligned horizontally to shared millisecond ruler highlighting critical path",
+    "micro_visuals": ["time-tick-ruler", "nested-span-bars", "critical-path-highlight", "p99-callout-pill"],
+    "keywords": ["waterfall", "trace", "latency", "profiling", "bottleneck", "p99", "span", "timing", "耗时", "瀑布流", "性能剖析", "延迟"]
+  },
+  {
+    "id": "ana-sankey-flow",
+    "domain": "analytical",
+    "category": "sankey",
+    "title": "Multi-Stage Proportional Split & Merge Flow",
+    "aspect": "16:9",
+    "canvas": [1600, 880],
+    "zones": [
+      {"name": "Source Nodes", "ratio_w": 0.20, "role": "stage-1", "position": "left"},
+      {"name": "Intermediate Routing / Filtering Bands", "ratio_w": 0.56, "role": "hero", "position": "center"},
+      {"name": "Terminal Outcomes", "ratio_w": 0.24, "role": "stage-3", "position": "right"}
+    ],
+    "flow": "smooth proportional cubic Bezier ribbons splitting and converging across 3-4 vertical columns",
+    "micro_visuals": ["proportional-bezier-ribbons", "stage-bar-nodes", "percentage-value-pills"],
+    "keywords": ["sankey", "funnel", "conversion", "budget", "traffic", "allocation", "drop-off", "桑基图", "漏斗", "流量分配", "转化"]
+  },
+  {
+    "id": "ana-layer-stack",
+    "domain": "analytical",
+    "category": "layers",
+    "title": "Horizontal Abstraction Layer Stack with Vertical Cross-Cutting Rails",
+    "aspect": "16:9",
+    "canvas": [1600, 900],
+    "zones": [
+      {"name": "4-5 Stacked Horizontal Platform Tiers", "ratio_w": 0.80, "role": "hero", "position": "left"},
+      {"name": "Vertical Cross-Cutting Pillar (Security / Ops)", "ratio_w": 0.20, "role": "pillar", "position": "right"}
+    ],
+    "flow": "top-to-bottom abstraction hierarchy from user interface down to compute/storage substrate flanked by vertical governance rail",
+    "micro_visuals": ["horizontal-tier-bands", "module-sub-cards", "vertical-side-pillar", "subtle-interface-arrows"],
+    "keywords": ["layer", "stack", "platform", "abstraction", "sdk", "runtime", "os", "分层架构", "技术栈分层", "平台分层"]
+  }
+]

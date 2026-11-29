@@ -1,0 +1,9 @@
+data/icon_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+tmp/
+.tmp/
+*.png
+*.jpg
+!docs/*.png
