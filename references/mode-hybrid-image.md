@@ -37,7 +37,7 @@ Instead of generating a whole garbled raster figure and attempting brittle rever
 
 ### Step 1: Plan Layout & Reserve Explicit Asset Slots
 Run `select_archetype.py` (e.g., `--query "<topic>" --domain academic`) and write `<work_dir>\contract.json` defining:
-- Pure-SVG zones (neutral-first + 1 primary hue + at most 1 secondary hue) for all structural containers, text labels, equations, micro-visuals, and arrows.
+- Pure-SVG zones (grounded 3-step contrast: Neutral Slate + 1 primary hue + at most 1–2 functional hues) for all structural containers, text labels, equations, micro-visuals, and arrows.
 - **1 to 3 reserved rectangular `<assetSlot>` regions** with exact `(x, y, w, h)` coordinates, orientation intent (e.g., facing left-to-right toward the pipeline), and target aspect ratios (`1:1` or `4:3`).
 
 ### Step 2: Generate Zero-Text Isolated Focal Assets
@@ -82,7 +82,7 @@ node "<SKILL>\scripts\audit_vector.mjs" "<work_dir>\figure.svg" --out "<work_dir
 Open `<work_dir>\figure.png` with `read_file` and verify the **Hybrid Composite 6-Point Checklist**:
 1. **Zero Cutout Halo / Seam**: Embedded assets sit seamlessly on `#FFFFFF` card surfaces with zero jagged white fringe or box seam.
 2. **Zero Stray Raster Text**: Generated focal illustrations contain zero accidental garbled letters or phantom arrows.
-3. **Color Calmness & Cohesion**: Subject tones harmonize with the neutral-first `Crisp Sapphire` or `Journal Bright` skeleton; zero loud solid bricks or cross-hue nested boxes.
+3. **Color Depth & Cohesion**: Subject tones harmonize with the grounded 3-step `Crisp Sapphire` or `Journal Bright` skeleton; crisp medium-dark borders, zero loud solid red bricks, and zero cross-hue nested boxes.
 4. **Vector Text & Connector Perfection**: Valid XML, `0 errors`, zero overlapping labels, clean pill-backed connector labels, crisp sans-serif math and CJK rendering.
 5. **Clear Visual Hierarchy**: The focal illustration anchors viewer attention without dwarfing or crowding the technical method flow.
 6. **Complete Domain Fidelity**: Every step, equation, and symbol accurately matches the specification.

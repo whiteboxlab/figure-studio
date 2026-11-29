@@ -1,0 +1,30 @@
+flowchart LR
+  subgraph IngressLayer["Hospital Edge"]
+    ING["medvision-ingress"]
+    GW["dicom-gateway"]
+  end
+  subgraph TriageCore["AI Triage Core"]
+    RTR["study-router"]
+    GPU["gpu-inference-worker"]
+    RPT["report-aggregator"]
+    ALT["critical-alert-notifier"]
+  end
+  subgraph Persistence["Clinical Data & Queue"]
+    PACS[("orthanc-pacs")]
+    REDIS[("redis-triage-queue")]
+    PG[("postgres-emr")]
+  end
+
+  ING -->|/v1/studies| GW
+  ING -->|/v1/reports| RPT
+  GW -->|DICOM Store| PACS
+  GW -->|Dispatch Metadata| RTR
+  RTR -->|Enqueue Priority| REDIS
+  RTR -->|gRPC Inference| GPU
+  RTR -->|Sync Draft State| RPT
+  RTR -->|STAT Escalation| ALT
+  GPU -->|Read Slices| PACS
+  GPU -->|Write Findings| RPT
+  RPT -->|Persist Signed Report| PG
+  RPT -->|Critical Finding Trigger| ALT
+  ALT -.->|Retry & Dead-Letter| REDIS

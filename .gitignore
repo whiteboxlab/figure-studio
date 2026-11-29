@@ -6,4 +6,5 @@ tmp/
 .tmp/
 *.png
 *.jpg
-!docs/*.png
+!docs/**/*.png
+!docs/**/*.jpg

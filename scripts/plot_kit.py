@@ -49,24 +49,6 @@ PALETTES = {
 
 SAPPHIRE = PALETTES["sapphire"]
 JOURNAL = PALETTES["journal"]
-OXFORD = {
-    "steel": SAPPHIRE["primary"],
-    "steel_soft": SAPPHIRE["primary_soft"],
-    "ochre": SAPPHIRE["amber"],
-    "ochre_soft": SAPPHIRE["amber_soft"],
-    "sage": SAPPHIRE["emerald"],
-    "sage_soft": SAPPHIRE["emerald_soft"],
-    "brick": SAPPHIRE["red"],
-    "brick_soft": SAPPHIRE["red_soft"],
-    "purple": SAPPHIRE["purple"],
-    "purple_soft": SAPPHIRE["purple_soft"],
-    "slate": SAPPHIRE["slate"],
-    "slate_soft": SAPPHIRE["slate_soft"],
-    "ink": SAPPHIRE["ink"],
-    "sub_ink": SAPPHIRE["sub_ink"],
-    "grid": SAPPHIRE["grid"],
-    "spine": SAPPHIRE["spine"],
-}
 
 _ACTIVE_THEME = "sapphire"
 
@@ -160,11 +142,6 @@ def apply_style(theme: str = "sapphire", base_font_size: float = 10.5, lang: str
         "lines.markersize": 5.5,
     })
     return pal
-
-
-def apply_oxford_style(base_font_size: float = 10.5, lang: str = "en") -> dict[str, str]:
-    """Backward-compatible alias applying the Crisp Sapphire theme."""
-    return apply_style("sapphire", base_font_size=base_font_size, lang=lang)
 
 
 def add_panel_badge(ax, badge: str, title: str, pad: float = 10.0, theme: str | None = None) -> None:

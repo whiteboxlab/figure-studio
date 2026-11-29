@@ -412,9 +412,10 @@ function buildAuditExpression(svgRaw, allowAssets) {
       return true;
     });
 
-    let connectorCrossings = 0;
+    let connectorTextHits = 0;
     let slantCount = 0;
     const svgCtm = svg.getScreenCTM();
+    const connPolylines = [];
 
     for (const conn of connectors) {
       let len = 0;
@@ -438,24 +439,59 @@ function buildAuditExpression(svgRaw, allowAssets) {
 
       const samples = Math.min(80, Math.max(12, Math.ceil(len / 10)));
       const hitSet = new Set();
-      for (let s = 1; s < samples; s++) {
+      const polyPts = [];
+      const polyStep = Math.max(1, Math.floor(samples / 24));
+      for (let s = 0; s <= samples; s++) {
         let pt;
         try { pt = conn.getPointAtLength((len * s) / samples); } catch { continue; }
         const sp = pt.matrixTransform(ctm);
         const vx = vb.x + (sp.x - hostRect.left) * scaleX;
         const vy = vb.y + (sp.y - hostRect.top) * scaleY;
+        if (s === 0 || s === samples || s % polyStep === 0) polyPts.push([vx, vy]);
+        if (s === 0 || s === samples) continue;
         for (let ti = 0; ti < textItems.length; ti++) {
           if (backedText.has(ti) || hitSet.has(ti)) continue;
           const tb = textItems[ti].box;
           if (vx >= tb.x + 1 && vx <= tb.x + tb.w - 1 && vy >= tb.y + 1 && vy <= tb.y + tb.h - 1) {
             hitSet.add(ti);
-            connectorCrossings++;
-            if (connectorCrossings <= 10) {
+            connectorTextHits++;
+            if (connectorTextHits <= 10) {
               errors.push({
                 kind: 'connector-hits-text',
                 label: textItems[ti].label,
                 detail: \`Connector stroke slices unbacked text "\${textItems[ti].label}" near (\${Math.round(vx)},\${Math.round(vy)}). Add white pill backing or reroute.\`,
               });
+            }
+          }
+        }
+      }
+      if (polyPts.length >= 2) connPolylines.push(polyPts);
+    }
+
+    // True geometric line-on-line connector crossing count (ignores shared-endpoint T-junctions within 6px)
+    function segCross(a, b, c, d) {
+      const ccw = (p, q, r) => (r[1] - p[1]) * (q[0] - p[0]) - (q[1] - p[1]) * (r[0] - p[0]);
+      const d1 = ccw(c, d, a), d2 = ccw(c, d, b), d3 = ccw(a, b, c), d4 = ccw(a, b, d);
+      return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+    function nearEnd(pt, ends) {
+      return ends.some((e) => Math.hypot(pt[0] - e[0], pt[1] - e[1]) < 6);
+    }
+    let connectorLineCrossings = 0;
+    for (let i = 0; i < connPolylines.length; i++) {
+      const pi = connPolylines[i];
+      const endsI = [pi[0], pi[pi.length - 1]];
+      for (let j = i + 1; j < connPolylines.length; j++) {
+        const pj = connPolylines[j];
+        const endsJ = [pj[0], pj[pj.length - 1]];
+        let crossed = false;
+        for (let si = 0; si < pi.length - 1 && !crossed; si++) {
+          for (let sj = 0; sj < pj.length - 1 && !crossed; sj++) {
+            if (segCross(pi[si], pi[si + 1], pj[sj], pj[sj + 1])) {
+              if (!nearEnd(pi[si], endsJ) && !nearEnd(pi[si + 1], endsJ) && !nearEnd(pj[sj], endsI) && !nearEnd(pj[sj + 1], endsI)) {
+                connectorLineCrossings++;
+                crossed = true;
+              }
             }
           }
         }
@@ -487,7 +523,8 @@ function buildAuditExpression(svgRaw, allowAssets) {
         textCount: textItems.length,
         containerRectCount: paintedRects.length,
         connectorCount: connectors.length,
-        connectorCrossings,
+        connectorTextHits,
+        connectorLineCrossings,
         embeddedImageCount: imgEls.length,
         embeddedAssetPct: Number(totalAssetPct.toFixed(1)),
         chromaticZoneHueCount: largeZoneHueFamilies.size,

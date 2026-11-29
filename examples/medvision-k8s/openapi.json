@@ -1,0 +1,45 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MedVision Radiology AI Triage API",
+    "version": "2.4.0"
+  },
+  "paths": {
+    "/v1/studies/upload": {
+      "post": {
+        "tags": ["DICOM Studies"],
+        "summary": "Ingest CT/MRI DICOM series and register triage job"
+      }
+    },
+    "/v1/studies/{studyId}/status": {
+      "get": {
+        "tags": ["DICOM Studies"],
+        "summary": "Query real-time inference queue status"
+      }
+    },
+    "/v1/studies/{studyId}/findings": {
+      "get": {
+        "tags": ["AI Inference"],
+        "summary": "Fetch nodule/hemorrhage bounding boxes and confidence scores"
+      }
+    },
+    "/v1/reports/{studyId}/draft": {
+      "get": {
+        "tags": ["Clinical Reports"],
+        "summary": "Retrieve structured radiology draft report"
+      }
+    },
+    "/v1/reports/{studyId}/sign": {
+      "post": {
+        "tags": ["Clinical Reports"],
+        "summary": "Attending radiologist digital sign-off"
+      }
+    },
+    "/v1/alerts/ack": {
+      "post": {
+        "tags": ["Critical Alerts"],
+        "summary": "Acknowledge STAT hemorrhage/pneumothorax alert"
+      }
+    }
+  }
+}

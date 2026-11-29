@@ -1,0 +1,270 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: medvision-ingress
+  namespace: radiology-ai
+spec:
+  rules:
+    - host: medvision.hospital.internal
+      http:
+        paths:
+          - path: /v1/studies
+            pathType: Prefix
+            backend:
+              service:
+                name: dicom-gateway
+                port:
+                  number: 8080
+          - path: /v1/reports
+            pathType: Prefix
+            backend:
+              service:
+                name: report-aggregator
+                port:
+                  number: 8082
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dicom-gateway
+  namespace: radiology-ai
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: dicom-gateway
+          image: ghcr.io/medvision/dicom-gateway:2.4.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ROUTER_URL
+              value: http://study-router:8081
+            - name: PACS_ENDPOINT
+              value: http://orthanc-pacs:8042
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dicom-gateway
+  namespace: radiology-ai
+spec:
+  selector:
+    app: dicom-gateway
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: study-router
+  namespace: radiology-ai
+spec:
+  replicas: 4
+  template:
+    spec:
+      containers:
+        - name: study-router
+          image: ghcr.io/medvision/study-router:2.4.0
+          ports:
+            - containerPort: 8081
+          env:
+            - name: REDIS_ADDR
+              value: redis-triage-queue:6379
+            - name: INFERENCE_URL
+              value: http://gpu-inference-worker:8000
+            - name: REPORT_URL
+              value: http://report-aggregator:8082
+            - name: ALERT_URL
+              value: http://critical-alert-notifier:8083
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: study-router
+  namespace: radiology-ai
+spec:
+  selector:
+    app: study-router
+  ports:
+    - port: 8081
+      targetPort: 8081
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gpu-inference-worker
+  namespace: radiology-ai
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: triton-ct-worker
+          image: nvcr.io/nvidia/tritonserver:24.08-py3
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PACS_ENDPOINT
+              value: http://orthanc-pacs:8042
+            - name: REPORT_CALLBACK
+              value: http://report-aggregator:8082
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gpu-inference-worker
+  namespace: radiology-ai
+spec:
+  selector:
+    app: gpu-inference-worker
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-aggregator
+  namespace: radiology-ai
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: report-aggregator
+          image: ghcr.io/medvision/report-aggregator:2.4.0
+          ports:
+            - containerPort: 8082
+          env:
+            - name: DATABASE_URL
+              value: postgres://medvision@postgres-emr:5432/radiology
+            - name: ALERT_URL
+              value: http://critical-alert-notifier:8083
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: report-aggregator
+  namespace: radiology-ai
+spec:
+  selector:
+    app: report-aggregator
+  ports:
+    - port: 8082
+      targetPort: 8082
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: critical-alert-notifier
+  namespace: radiology-ai
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: notifier
+          image: ghcr.io/medvision/alert-notifier:1.8.0
+          ports:
+            - containerPort: 8083
+          env:
+            - name: REDIS_ADDR
+              value: redis-triage-queue:6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: critical-alert-notifier
+  namespace: radiology-ai
+spec:
+  selector:
+    app: critical-alert-notifier
+  ports:
+    - port: 8083
+      targetPort: 8083
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: orthanc-pacs
+  namespace: radiology-ai
+spec:
+  serviceName: orthanc-pacs
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: orthanc
+          image: jodogne/orthanc-plugins:1.12.4
+          ports:
+            - containerPort: 8042
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orthanc-pacs
+  namespace: radiology-ai
+spec:
+  selector:
+    app: orthanc-pacs
+  ports:
+    - port: 8042
+      targetPort: 8042
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-emr
+  namespace: radiology-ai
+spec:
+  serviceName: postgres-emr
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16.4
+          ports:
+            - containerPort: 5432
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-emr
+  namespace: radiology-ai
+spec:
+  selector:
+    app: postgres-emr
+  ports:
+    - port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-triage-queue
+  namespace: radiology-ai
+spec:
+  serviceName: redis-triage-queue
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          ports:
+            - containerPort: 6379
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-triage-queue
+  namespace: radiology-ai
+spec:
+  selector:
+    app: redis-triage-queue
+  ports:
+    - port: 6379
+      targetPort: 6379
