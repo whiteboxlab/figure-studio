@@ -16,15 +16,15 @@ Self-contained handbook for two high-value engineering workflows:
    - Pure `#FFFFFF` canvas with **60–70% Neutral Slate base** (`#F8FAFC`, soft border `#CBD5E1`, `#FFFFFF` inner cards) + **1 Primary Blue accent** + **at most 1 Secondary hue** + restricted Amber/Red signal accents only (`emit_drawio.py --theme sapphire|journal`):
      - `Crisp Sapphire` (default for infra/engineering): Primary Sapphire `#1E5AA8` (`#F0F6FE`, soft border `#9BBCE3`), Secondary Emerald `#177A5A` (`#EFFAF5`, `#97CCB7`) or Indigo `#5E43B3` (`#F6F3FD`, `#BDB0E6`), Signals Amber `#C27018` & Rose Garnet `#B83B3E`.
      - `Journal Bright` (lighter academic/doc feel): Primary Cerulean `#1864A8` (`#F3F8FD`, `#9BC0E3`), Secondary Botanical Green `#16825B` (`#F2FBF7`, `#96CEB8`) or Orchid `#6C46B8` (`#F7F4FD`, `#C1B1E8`), Signals Marigold `#CC7712` & Soft Coral `#BE4239`.
-   - **No Solid Sticker Overload**: Use soft tinted pills (`#E4EFFC` + deep ink `#153E75`) for `Deploy ×N`, `StatefulSet ×N`, `POST`/`GET`, and status labels; reserve solid white-text fills strictly for tiny `<= 48×22px` badges (and never wide solid red/amber bars). Never nest vividly cross-colored cards inside another chromatic container.
-   - Concise component labels (short name + 2–5 word role tag; zero CLI flags, zero prose paragraphs, zero raw ASCII `->`, zero middle-dot `·` clutter, zero trailing `。` on Chinese titles).
+   - **No Solid Sticker Overload & Clean Card Header Bars**: Use a lightweight `28–30px` top Card Header Bar (`#F4F7FA` neutral / `#EBF3FD` hero + `1px` bottom divider) with soft tinted pills (`Deploy ×N`, `StatefulSet ×N`, `:port`) to separate component metadata cleanly from the service title and body. Reserve solid white-text fills strictly for tiny `<= 48×22px` badges (never wide solid red/amber bars), and never nest vividly cross-colored cards inside another chromatic container.
+   - **Zero Redundant Grey Filler**: Show component name + at most 1 ultra-short role/version tag (`<= 12` ZH chars / `<= 6` EN words); never repeat env vars, routes, or CLI flags as grey lines inside cards when arrows already display them, and keep cross-source audit explanations in the Fidelity Ledger rather than stuffing multi-sentence paragraphs onto the canvas.
 
 ---
 
 ## 2. SVG Redraw Workflow: Source Extraction / Legacy Upgrade → Publication SVG (Default)
 
 ### Step 1: Parse Source into Ground-Truth `topology.json`
-Run `scripts/extract_topology.py` on the supplied file or directory (auto-detects `.sql`, Kubernetes `.yaml`/`.yml`, `docker-compose*.yml`, OpenAPI `.json`/`.yaml`, `.mmd`/`.md` Mermaid fences, and `.drawio`/`.xml`, and preserves all parse warnings in directory mode):
+Run `scripts/extract_topology.py` on the supplied file or directory (auto-detects `.sql`, Kubernetes `.yaml`/`.yml`, `docker-compose*.yml`, OpenAPI `.json`/`.yaml`, `.mmd`/`.md` Mermaid fences, and `.drawio`/`.xml`, reconciles shared service names across multi-file directories, preserves parse warnings, and emits cross-source `diagnostics` such as missing Ingress routes or single-replica stateful workloads):
 
 ```powershell
 uv run --no-project python "<SKILL>\scripts\extract_topology.py" "<source_path>" --out "<work_dir>\topology.json"

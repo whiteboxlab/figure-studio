@@ -102,7 +102,7 @@ Plan the physical scene concretely (never write vague prompt buzzwords):
 - **Lighting & Palette**: Soft diffused studio daylight on pure white `#FFFFFF` sweep; crisp matte surfaces aligned with `Crisp Sapphire` (`#1E5AA8`, `#177A5A`, `#C27018`, `#52657D`) or `Journal Bright` (`#1864A8`, `#16825B`, `#CC7712`, `#566578`) — zero dark cyberpunk glow, zero cluttered stock-photo backgrounds.
 
 ### Stage 2: Styled Prompt Synthesis & Generation
-Render the full scene using the available image generation tool (`16:9` aspect ratio default unless user specifies `4:3` or `3:4`). Include explicit negative guards: *no misspelled labels, no floating prompt coordinates, no watermark, no serif fonts, no noisy background clutter, generous pure-white outer margin*.
+Render the full scene using the available image generation tool (`16:9` aspect ratio default unless user specifies `4:3` or `3:4`). Enforce the **Quoted-Text-Only Rule**: explicitly instruct the image generator to *render ONLY strings inside `"double quotes"` as visible labels and treat all structural zone names, staging cues, and material notes outside quotes as invisible director instructions never to be written onto the image*. Pair with explicit negative guards: *no misspelled labels, no floating coordinates, no watermark, no serif fonts, no noisy background clutter, generous pure-white outer margin*.
 
 ### Stage 3: Deterministic Raster Audit (`audit_raster.py`)
 ```powershell

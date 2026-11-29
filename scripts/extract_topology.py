@@ -154,6 +154,7 @@ def parse_k8s(text: str, source: str) -> dict[str, Any]:
             replicas = int(rep_m.group(1)) if rep_m else 1
             images = [m.strip("\"'") for m in re.findall(r"(?m)^\s+image\s*:\s*([^\s#]+)", doc)]
             cports = [int(p) for p in re.findall(r"(?m)^\s+containerPort\s*:\s*(\d+)", doc)]
+            cnames = re.findall(r"(?ms)containers\s*:\s*\n(?:\s*-\s*name\s*:\s*([^\s#]+))", doc)
             # Parse env name/value pairs
             envs: list[tuple[str, str]] = []
             env_pairs = re.findall(
@@ -168,6 +169,7 @@ def parse_k8s(text: str, source: str) -> dict[str, Any]:
                 "namespace": ns,
                 "replicas": replicas,
                 "image": images[0] if images else "",
+                "containers": [c.strip("\"'") for c in cnames],
                 "ports": cports,
                 "envs": envs,
             }
@@ -247,10 +249,13 @@ def parse_k8s(text: str, source: str) -> dict[str, Any]:
             "id": wname,
             "label": wname,
             "kind": kind,
+            "k8s_kind": info["k8s_kind"],
             "role": f"{short_kind} x{info['replicas']} {port_str}".strip(),
             "image": info["image"],
+            "containers": info["containers"],
             "replicas": info["replicas"],
             "ports": ports,
+            "env_map": {ek: ev for ek, ev in info["envs"]},
             "group": ns_gid,
             "provenance": source,
         })
@@ -598,6 +603,116 @@ def parse_file(path: Path) -> dict[str, Any]:
     return {"source_type": "unknown", "source": str(path), "groups": [], "nodes": [], "edges": [], "warnings": [f"Unrecognized format for {path}"]}
 
 
+def reconcile_and_diagnose(merged: dict[str, Any]) -> dict[str, Any]:
+    """Merge duplicate entities across multi-file sources (e.g., K8s + Mermaid) and emit cross-source diagnostics."""
+    # Map normalized label -> canonical node (prefer nodes with richer infrastructure metadata such as K8s)
+    by_label: dict[str, dict[str, Any]] = {}
+    id_remap: dict[str, str] = {}
+    dedup_nodes: list[dict[str, Any]] = []
+
+    def richness(n: dict[str, Any]) -> int:
+        return sum(1 for k in ("k8s_kind", "replicas", "image", "routes", "columns", "endpoints") if n.get(k))
+
+    # Pass 1: pick richest canonical node per normalized label
+    for n in merged["nodes"]:
+        key = n.get("label", n["id"]).strip().lower()
+        if key not in by_label:
+            by_label[key] = dict(n)
+        else:
+            cur = by_label[key]
+            if richness(n) > richness(cur):
+                # Keep semantic group if the existing node had a non-namespace group
+                old_grp = cur.get("group")
+                merged_n = dict(n)
+                if old_grp and not str(old_grp).startswith("ns_"):
+                    merged_n["group"] = old_grp
+                id_remap[cur["id"]] = merged_n["id"]
+                by_label[key] = merged_n
+            else:
+                # Merge semantic Mermaid group onto canonical K8s node
+                new_grp = n.get("group")
+                if new_grp and not str(new_grp).startswith("ns_") and (not cur.get("group") or str(cur.get("group")).startswith("ns_")):
+                    cur["group"] = new_grp
+                id_remap[n["id"]] = cur["id"]
+
+    dedup_nodes = list(by_label.values())
+    node_by_id = {n["id"]: n for n in dedup_nodes}
+
+    # Drop unused namespace wrapper groups if all members moved into semantic groups
+    used_groups = {n.get("group") for n in dedup_nodes if n.get("group")}
+    merged["groups"] = [g for g in merged["groups"] if g["id"] in used_groups]
+    merged["nodes"] = dedup_nodes
+
+    # Pass 2: remap & deduplicate edges while checking protocol mismatches (e.g., http:// vs gRPC)
+    diagnostics: list[dict[str, str]] = []
+    edge_map: dict[tuple[str, str], dict[str, Any]] = {}
+    for e in merged["edges"]:
+        u = id_remap.get(e["from"], e["from"])
+        v = id_remap.get(e["to"], e["to"])
+        if u == v:
+            continue
+        pair = (u, v)
+        ne = {**e, "from": u, "to": v}
+        if pair not in edge_map:
+            edge_map[pair] = ne
+        else:
+            prev = edge_map[pair]
+            # Check protocol conflict (K8s env http:// vs semantic gRPC label)
+            src_node = node_by_id.get(u, {})
+            env_val = str((src_node.get("env_map") or {}).get(prev.get("label", ""), "")) or str((src_node.get("env_map") or {}).get(ne.get("label", ""), ""))
+            combined_lbl = f"{prev.get('label', '')} {ne.get('label', '')}".lower()
+            if "http://" in env_val.lower() and "grpc" in combined_lbl:
+                diagnostics.append({
+                    "kind": "protocol-mismatch",
+                    "detail": f"Edge {u} -> {v} has K8s env '{env_val}' while topology label mentions gRPC.",
+                })
+            # Prefer human-readable semantic label over raw ALL_CAPS env var name
+            prev_is_env = bool(re.fullmatch(r"[A-Z0-9_]+", prev.get("label", "")))
+            new_is_env = bool(re.fullmatch(r"[A-Z0-9_]+", ne.get("label", "")))
+            if prev_is_env and not new_is_env and ne.get("label"):
+                prev["label"] = ne["label"]
+            if ne.get("style") == "dashed":
+                prev["style"] = "dashed"
+    merged["edges"] = list(edge_map.values())
+
+    # Pass 3: Cross-source diagnostics (unrouted OpenAPI prefixes, single-replica StatefulSets, high fan-out hubs)
+    ingress_prefixes: list[str] = []
+    for n in dedup_nodes:
+        for r in n.get("routes") or []:
+            if r.get("path"):
+                ingress_prefixes.append(str(r["path"]))
+        if n.get("k8s_kind") == "StatefulSet" and n.get("replicas") == 1:
+            diagnostics.append({
+                "kind": "single-replica-stateful",
+                "detail": f"StatefulSet '{n['id']}' runs with replicas=1 (single point of failure).",
+            })
+
+    if ingress_prefixes:
+        for n in dedup_nodes:
+            for ep in n.get("endpoints") or []:
+                ep_str = ep["endpoint"] if isinstance(ep, dict) else str(ep)
+                parts = ep_str.split(" ", 1)
+                ep_path = parts[1].strip() if len(parts) == 2 else ep_str
+                if not any(ep_path.startswith(pfx) for pfx in ingress_prefixes):
+                    diagnostics.append({
+                        "kind": "unrouted-openapi-endpoint",
+                        "detail": f"OpenAPI endpoint '{ep_str}' has no matching Kubernetes Ingress path rule (configured prefixes: {ingress_prefixes}).",
+                    })
+
+    out_counts: dict[str, int] = {}
+    for e in merged["edges"]:
+        out_counts[e["from"]] = out_counts.get(e["from"], 0) + 1
+    for nid, cnt in out_counts.items():
+        if cnt >= 4:
+            diagnostics.append({
+                "kind": "high-fanout-hub",
+                "detail": f"Node '{nid}' fans out to {cnt} downstream dependencies; treat as hero hub in layout.",
+            })
+
+    merged["diagnostics"] = diagnostics
+    return merged
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Extract normalized topology.json from SQL/Kubernetes/Compose/OpenAPI/Mermaid/Drawio.")
     parser.add_argument("source", help="Source file or directory.")
@@ -620,6 +735,7 @@ def main() -> int:
             "nodes": [],
             "edges": [],
             "warnings": [],
+            "diagnostics": [],
         }
         seen_groups: set[str] = set()
         seen_nodes: set[str] = set()
@@ -649,7 +765,7 @@ def main() -> int:
                         seen_nodes.add(n["id"])
                         merged["nodes"].append(n)
                 merged["edges"].extend(sub["edges"])
-        topo = merged
+        topo = reconcile_and_diagnose(merged)
 
     topo["summary"] = {
         "groupCount": len(topo["groups"]),

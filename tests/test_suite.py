@@ -42,13 +42,14 @@ def test_mode1_archetype_and_vector_audit(tmp: Path) -> None:
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420">'
         '<!-- broken comment with -- double hyphen -->'
         '<rect x="0" y="0" width="1000" height="420" fill="#FFFFFF"/>'
-        '<text x="40" y="34" font-size="14" fill="#334155">Crisp Sapphire pipeline -> stage2</text>'
+        '<text x="40" y="34" font-size="14" fill="#334155">Crisp Sapphire pipeline -> stage2 with an excessively verbose subtitle explaining every single step in full prose</text>'
         '<rect x="40" y="50" width="160" height="100" rx="8" fill="#F0F6FE" stroke="#1E5AA8" stroke-width="2"/>'
         '<rect x="220" y="50" width="160" height="100" rx="8" fill="#EFFAF5" stroke="#177A5A" stroke-width="2"/>'
         '<rect x="400" y="50" width="160" height="100" rx="8" fill="#FBE7C6" stroke="#C27018" stroke-width="2"/>'
         '<rect x="580" y="50" width="160" height="100" rx="8" fill="#F6F3FD" stroke="#5E43B3" stroke-width="2"/>'
         '<rect x="760" y="50" width="180" height="100" rx="8" fill="#FEF2F2" stroke="#C2383B" stroke-width="2"/>'
         '<rect x="770" y="110" width="150" height="22" rx="4" fill="#C2383B"/>'
+        '<text x="40" y="280" font-size="12" fill="#475569">这是一条非常冗长的描述性灰字废话用来测试长句拦截器是否能够准确捕获框内小作文</text>'
         '<rect x="40" y="180" width="110" height="46" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>'
         '<text x="95" y="208" text-anchor="middle" font-size="16" fill="#0F172A">Way Too Long Box Text Here</text>'
         '<text x="320" y="210" font-size="16" font-family="Times New Roman, serif" fill="#0F172A">Serif Bad</text>'
@@ -64,7 +65,7 @@ def test_mode1_archetype_and_vector_audit(tmp: Path) -> None:
     warn_kinds = {w["kind"] for w in bad_json["warnings"]}
     for expected_err in ("xml-syntax", "box-overflow", "serif-font", "text-overlap", "connector-hits-text"):
         assert expected_err in err_kinds, f"Missing error {expected_err}: {err_kinds}"
-    for expected_warn in ("electric-color", "near-axis-slant", "wide-solid-brick", "palette-overload", "jarring-panel-fill", "meta-label-leak", "ascii-arrow"):
+    for expected_warn in ("electric-color", "near-axis-slant", "wide-solid-brick", "palette-overload", "jarring-panel-fill", "meta-label-leak", "ascii-arrow", "verbose-subtitle", "long-body-text"):
         assert expected_warn in warn_kinds, f"Missing warning {expected_warn}: {warn_kinds}"
 
     # 3. Clean v1.2 neutral-first SVG (with micro-visual, silhouette & SI unit dot) passes --strict with 0 errors / 0 warnings
@@ -112,11 +113,13 @@ def test_mode1_brand_icons(tmp: Path) -> None:
     for meta in d1["icons"]:
         assert meta["viewBox"] is not None, f"Missing normalized viewBox for {meta['alias']}"
 
-    # Second fetch merges rather than clobbering manifest.json
-    r2 = run_cmd([sys.executable, str(SCRIPTS / "brand_icons.py"), "--out", str(icons_dir), "--no-global-cache", "duckdb"])
+    # Second fetch merges rather than clobbering manifest.json + tests lucide/#HEX tinting
+    r2 = run_cmd([sys.executable, str(SCRIPTS / "brand_icons.py"), "--out", str(icons_dir), "--no-global-cache", "duckdb", "shield_blue:lucide/shield#1E5AA8"])
     d2 = json.loads(r2.stdout)
-    assert d2["total"] == 5 and d2["ok_count"] == 5, d2
-    print(f"[PASS] Mode 1: brand_icons fetched 5/5 data-stack marks with viewBox normalization & manifest merge")
+    assert d2["total"] == 6 and d2["ok_count"] == 6, d2
+    shield_svg = (icons_dir / "shield_blue.svg").read_text(encoding="utf-8")
+    assert "#1E5AA8" in shield_svg and "currentColor" not in shield_svg, shield_svg
+    print(f"[PASS] Mode 1: brand_icons fetched 6/6 marks with viewBox normalization, lucide tinting & manifest merge")
 
 
 def test_mode2_asset_prep_and_raster_audit(tmp: Path) -> None:
@@ -221,6 +224,8 @@ def test_mode4_k8s_extract_group_emit_and_container_audit(tmp: Path) -> None:
     assert len(tk["warnings"]) == 1, f"Expected warning from unrecognized bad.yaml, got {tk['warnings']}"
     kinds = {n["id"]: n["kind"] for n in tk["nodes"]}
     assert kinds["api-gw"] == "core" and kinds["redis-cache"] == "cache" and kinds["pg-main"] == "database", kinds
+    diag_kinds = {d["kind"] for d in tk.get("diagnostics", [])}
+    assert "single-replica-stateful" in diag_kinds, tk.get("diagnostics")
 
     # 2. Multi-group Mermaid (with cross-group edges that broke old emit_drawio) -> group-aware emit -> strict audit 0 errors
     mmd = tmp / "multi_group.mmd"

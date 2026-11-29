@@ -12,16 +12,18 @@ Every `<text>` element must inherit or explicitly declare:
 'Inter', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif
 ```
 - **Forbidden**: Any serif typeface (`Times New Roman`, `Georgia`, `Cambria`, `SimSun`, `Songti`, Computer Modern, generic `serif`).
-- **Role Type Scale** (for `1600×900–980` canvas):
-  - Main figure title: `23–26px`, weight `700`, color `#0F172A` (never end Chinese titles with `。`)
-  - Subtitle / scope line: `13–13.5px`, weight `400`, color `#475569` (describe domain scope concisely; never leak palette names, mode names, or raw ASCII `->` — use Unicode `→`)
-  - Outer panel header: `15.5–17px`, weight `700`, color `#0F172A` (set directly on the clean panel surface — avoid heavy `36px` solid colored header strips)
-  - Inner module title: `13.5–14.5px`, weight `700`, color `#0F172A`
-  - Body / role line: `12–12.5px`, weight `400–500`, color `#334155`
-  - Edge labels / soft pills: `11.5–12px`, weight `600` (hard floor `11px`; for math subscripts keep base symbols `13–13.5px` + subscripts `11px`; prefer `>= 12px` for GitHub READMEs)
-- **Label Discipline**:
-  - No middle-dot `·` concatenation in prose/labels (use clean spacing, line breaks, or `/`; SI scientific compound units like `Ω·cm²` or `Ω cm²` are exempt).
-  - Concise content only: module titles `2–6` English words (`3–10` Chinese chars) + at most `1–2` short role/detail lines. No prose paragraphs and no repetitive full-width slogan banners tacked onto the bottom of every card.
+- **Role Type Scale & Viewport Presets**:
+  - **Canvas Presets**: Double-column academic paper `1600×780–940` (`>= 11.5px` floor), single-column academic paper `840×540–680` (`>= 13px` floor), GitHub README / RFC `1600×880–960` (`>= 12px` floor), 16:9 slide `1600×900` (`>= 13px` floor).
+  - Main figure title: `23–26px`, weight `700`, `#0F172A` (never end Chinese titles with `。`)
+  - Optional subtitle: `13px`, weight `400`, `#475569` — **omit if the title is already self-explanatory**; otherwise cap at 1 terse scope phrase (`<= 22` ZH chars / `<= 12` EN words; never leak palette names, mode labels, or raw ASCII `->`)
+  - Outer panel header: `15.5–17px`, weight `700`, `#0F172A` (set directly on the clean panel surface — never draw heavy `36px` colored header bands across outer zone columns)
+  - Inner module title: `13.5–14.5px`, weight `700`, `#0F172A`
+  - Optional caption line: `12px`, weight `400–500`, `#475569`
+  - Edge labels / soft pills: `11.5–12px`, weight `600` (hard floor `11px`; for math subscripts use `13–13.5px` base + `11px` subscript)
+- **Strict Copy Budget (Visual-First, Zero Grey Filler)**:
+  - **1-Caption Rule**: Inside each module card, use **Module Name + at most 1 ultra-short role/tech phrase** (`<= 12` ZH chars or `<= 6` EN words). Never stack `2–3` grey descriptive lines, never write explanatory full sentences inside boxes, never tack repetitive slogan footers onto cards, and never list env vars/routes/dependencies as grey text inside a card when outgoing arrows already show them.
+  - **Whole-Figure Density Cap**: Keep total copy lean (`<= 900–1000` CJK-equivalent chars on a `1600×920` canvas). Replace explanatory sentences with visual glyphs (cylinders, embedding bars, waveforms, gates) and move long audit notes out of the canvas into the text summary.
+  - **Clean Punctuation**: No middle-dot `·` concatenation in prose/labels (SI compound units like `Ω·cm²` or `Ω cm²` are exempt).
 
 ### 1.2 Neutral-First Dual Crisp Palettes (3-Tier Hierarchy)
 Pure white canvas (`#FFFFFF` explicit first `<rect>`). Both palettes follow a strict **60–70% Neutral Base / 20–30% Structural Accent / ≤10% Signal Accent** distribution so the viewer's eye locks effortlessly onto the core architecture instead of fighting patchwork color blocks. Choose **one** palette per figure and lock all hex values strictly to it.
@@ -78,18 +80,21 @@ Before placing boxes, challenge every element:
 
 ---
 
-## 3. High-Signal Micro-Visual Vocabulary (Replacing Empty Boxes)
+## 3. Card Anatomy, Shape Grammar & High-Signal Micro-Visuals
+
+Let **shape and structure carry semantics** so cards stay uncluttered without grey explanatory prose:
+- **Shape Semantics Grammar**: Rounded cards (`rx="8"`) = active processes, models, or services; cylinders or sharp-edged data chips = persistent stores, tensors, or static artifacts; dashed frames = logical/trust/cluster boundaries; solid arrows = primary data flow; dashed arrows = async replication, retry, or feedback loops.
+- **Lightweight Card Header Bar (Recommended for Structured Component Cards)**: On engineering services, agents, or multi-attribute modules, dock metadata pills (`Deploy ×4`, `CORE`, `:8081`, `Frozen`) inside a crisp `28–30px` top strip matching the card's upper corner radius with an ultra-light tint (`#F4F7FA` on neutral cards, `#EBF3FD` on the single hero card) and a `1px` bottom hairline divider (`#E2E8F0` / `#C9DDF4`). This keeps metadata neatly separated from the card title and body below — strictly reserved for individual module cards (never thick colored banners on outer zone columns, and never holding wide solid dark bricks).
 
 Wrap decorative schematic/chart groups in `<g data-role="micro-visual">` so `audit_vector.mjs` exempts their internal geometric strokes from architectural connector checks while still auditing all text overlaps inside them. Mark stacked replica backdrop cards with `data-role="silhouette"` and Macro-Micro zoom callouts with `data-role="zoom-callout"`.
 
-- **Official Brand Logo Tile** (OSS / Cloud): Clean `28–32px` `#FFFFFF` tile (`rx="6"`, `#CBD5E1` border) holding an authentic brand SVG (`20–24px` icon size so logos stay crisp, never shrunk to unreadable `14px` dots).
+- **Official Brand Logo Tile & Tinted UI Glyphs**: Clean `28–32px` `#FFFFFF` tile (`rx="6"`, `#CBD5E1` border) holding an authentic brand SVG (`20–24px` crisp size, never shrunk to unreadable `14px` dots). For monochrome Lucide UI glyphs, pass `#RRGGBB` tinting via `brand_icons.py` (`lucide/shield#1E5AA8`) so icons harmonize with the palette instead of rendering pitch-black.
 - **Stacked Replicas**: 1–2 offset silhouette cards (`dx=+6, dy=-6`, `data-role="silhouette"`) behind a stateless service card.
 - **Database / Ledger Cylinder**: Top ellipse + body + bottom arc (avoid horizontal strokes crossing label text).
-- **Token / Attention / Shard Matrix**: Compact `3×4` or `4×4` rounded squares in 2–3 calm tonal steps of a single hue.
-- **Code Diff / Rule Snippet Card**: Soft tinted rows (`#FDF0F0` minus, `#EFFAF5` plus) with concise 1-line rules.
-- **Trace Waterfall / Threshold Bar**: Lightweight horizontal timeline bars in calm muted tones (avoid thick rainbow crayon bars) with a clean vertical threshold dashed line.
-- **Circuit Breaker / Gate Schematic**: Inline vector toggle (`○─/─○`) or compact `σ` / `⊕` gate symbol.
-- **Inline Stroke Icons**: Crisp `16–18px` monochrome stroke icons (`stroke-width="1.6"`, round caps/joins).
+- **Tensor / Embedding / Attention Glyphs**: Vertical vector bar strips for embeddings, stacked translucent planes for feature layers, or compact `3×4` / `4×4` matrices in 2–3 calm tonal steps — draw the mechanism instead of writing grey prose.
+- **Code Diff / Rule Snippet Card**: Soft tinted rows (`#FDF0F0` minus, `#EFFAF5` plus) with 1-line rules.
+- **Trace Waterfall / Threshold Bar**: Lightweight horizontal timeline bars in calm muted tones with a clean vertical threshold dashed line.
+- **Circuit Breaker / Gate Schematic**: Inline vector toggle (`○─/─○`) or compact `σ` / `⊕` operator circle.
 
 ---
 
@@ -141,13 +146,14 @@ node "<SKILL>\scripts\audit_vector.mjs" "<work_dir>\figure.svg" --out "<work_dir
 
 **Quality & Visual-Restraint Warnings** (resolve every real issue):
 - Tight horizontal card padding (`-1px` to `4px`), tiny fonts (`< 11px`), prose middle-dot `·`, Chinese title trailing `。`
-- Electric UI colors, wide saturated solid bricks (`> 56×16px`), chromatic overload (`>= 4` distinct hue families on large containers), meta-label / raw ASCII `->` leaks
+- Verbose body prose (`> 26` CJK-eq chars on a body line), verbose subtitle, or high whole-figure copy density (`> 1050` CJK-eq chars)
+- Electric UI colors, wide saturated solid bricks (`> 56×16px`), heavy amber/red panel fills, chromatic overload (`>= 4` distinct hue families on large containers), meta-label / raw ASCII `->` leaks
 - Accidental near-axis connector slants (`1.5°–14°`) and unhealthy canvas span (`< 45%` or `> 96%`)
 
 ### Step 5: Mandatory 7-Point Multimodal Visual Audit & Iterative Polish Loop
 Open `<work_dir>\figure.png` with `read_file` at 1:1 resolution and audit:
-1. **Color Calmness & Hierarchy**: Canvas feels crisp, airy, and neutral-first — zero loud solid red/amber bricks, zero rainbow column walls, zero cross-hue nested boxes, zero heavy colored panel header strips.
-2. **Text Fit & Conciseness**: Comfortable breathing room inside every card, max 2 nesting levels, no repetitive card-footer slogans, legible `>= 11.5–12px` sans-serif text.
+1. **Color Calmness & Hierarchy**: Canvas feels crisp, airy, and neutral-first — zero loud solid red/amber bricks, zero rainbow column walls, zero cross-hue nested boxes, zero thick colored outer-zone bands.
+2. **Copy Restraint & Card Craft**: Zero redundant grey prose lines or repeated arrow info; clean Card Header Bars where metadata badges appear; legible even when scaled down to 50% column/README width or printed in grayscale.
 3. **Topology & Connector Precision**: Zero floating disconnected cards, arrows terminate directly at actual target cards (not outer zone frames), `>= 16px` straight entry, separated parallel tracks, pill-backed edge labels.
 4. **Hero Focus**: Core engine commands `40–55%` visual authority instead of an equal-width vertical spreadsheet.
 5. **Micro-Visual & Brand Clarity**: Official brand logos (`>= 20px`) are crisp and unclipped; inline micro-visuals reinforce comprehension without visual clutter.

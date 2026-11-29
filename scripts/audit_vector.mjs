@@ -231,8 +231,16 @@ function buildAuditExpression(svgRaw, allowAssets) {
     const fontSizes = [];
     const serifViolations = [];
     const midDotViolations = [];
+    const longBodyLines = [];
+    let totalCjkEq = 0;
     const META_LEAK_RE = /\\b(crisp\\s+sapphire|journal\\s+bright|mode\\s+[1-4]|track\\s+[1-4])\\b/i;
     const SI_UNIT_DOT_RE = /[ΩωA-Za-zµμ°]\\s*·\\s*[A-Za-zΩωµμ0-9⁻¹²³⁻]+/;
+    const CODE_OR_MATH_RE = /^(SELECT|GET|POST|PUT|DELETE|PATCH|http|https|min\\s|max\\s|Contract:|\\w+\\s*=)/i;
+    function cjkEqLen(str) {
+      let n = 0;
+      for (const ch of str) n += ch.charCodeAt(0) > 127 ? 1 : 0.5;
+      return n;
+    }
 
     for (const el of textEls) {
       const st = getComputedStyle(el);
@@ -248,6 +256,14 @@ function buildAuditExpression(svgRaw, allowAssets) {
       if (r.width <= 0 || r.height <= 0) continue;
       const box = toVB(r);
       textItems.push({ el, label: label.slice(0, 50), box, fz });
+
+      const eq = cjkEqLen(label);
+      totalCjkEq += eq;
+      if (box.y <= vb.y + 92 && fz >= 12 && fz < 17 && eq > 38) {
+        warnings.push({ kind: 'verbose-subtitle', label: label.slice(0, 40), detail: \`Subtitle is overly long (\${Math.round(eq)} CJK-eq chars); keep to <=22 ZH chars / <=12 EN words or omit.\` });
+      } else if (fz < 15 && box.y > vb.y + 92 && eq > 26 && !CODE_OR_MATH_RE.test(label)) {
+        longBodyLines.push(\`"\${label.slice(0, 32)}..." (\${Math.round(eq)})\`);
+      }
 
       // Canvas boundary check
       const tol = 2;
@@ -312,6 +328,13 @@ function buildAuditExpression(svgRaw, allowAssets) {
     }
     if (midDotViolations.length > 0) {
       warnings.push({ kind: 'middle-dot', detail: \`Middle-dot '·' concatenation found in \${midDotViolations.length} label(s): \${midDotViolations.slice(0, 3).join(', ')}\` });
+    }
+    if (longBodyLines.length > 0) {
+      warnings.push({ kind: 'long-body-text', detail: \`Found \${longBodyLines.length} verbose body/grey text line(s) (>26 CJK-eq chars): \${longBodyLines.slice(0, 3).join(', ')}; tighten to concise noun phrases.\` });
+    }
+    const densityCap = Math.round(1050 * Math.max(0.75, (vb.w * vb.h) / (1600 * 920)));
+    if (totalCjkEq > densityCap) {
+      warnings.push({ kind: 'text-density-high', detail: \`Total copy density is high (\${Math.round(totalCjkEq)} > \${densityCap} CJK-eq chars); trim redundant grey subtext, repeated env vars, or explanatory sentences.\` });
     }
 
     // 4. Pairwise text collision check
@@ -441,6 +464,7 @@ function buildAuditExpression(svgRaw, allowAssets) {
         embeddedImageCount: imgEls.length,
         embeddedAssetPct: Number(totalAssetPct.toFixed(1)),
         chromaticZoneHueCount: largeZoneHueFamilies.size,
+        totalCjkEq: Math.round(totalCjkEq),
         minFontSize: sortedFz.length ? Number(sortedFz[0].toFixed(1)) : 0,
         medianFontSize: sortedFz.length ? Number(sortedFz[Math.floor(sortedFz.length / 2)].toFixed(1)) : 0,
         maxFontSize: sortedFz.length ? Number(sortedFz[sortedFz.length - 1].toFixed(1)) : 0,

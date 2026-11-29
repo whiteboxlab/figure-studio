@@ -98,7 +98,7 @@ Open `<work_dir>\figure.png` with `read_file` at 1:1 resolution (note: Matplotli
 1. **Numerical Honesty**: Visually verify bar heights, curve endpoints, Pareto coordinates, and numeric annotations match `provenance.json` verbatim.
 2. **Zero Overlap & Clipping**: No colliding tick labels, no legend box clipping nearby point labels, no clipped titles/rotated x-labels, and no threshold lines slicing annotations.
 3. **Axis Clarity & Units**: Clear axis titles + units; log-scale boxes/ticks clean without geometric distortion; subtle background gridlines.
-4. **Series Separability**: Hue + line style + marker shapes distinguish every series clearly even at thumbnail scale.
+4. **Series Separability & Print Check**: Hue + line style + marker shapes distinguish every series clearly even at 50% paper-column width or in grayscale print.
 5. **Typography & Glyph Integrity**: Zero tofu boxes (`□□□`), pure sans-serif (including exponents/subscripts), balanced visual hierarchy.
 6. **Multi-Panel Alignment**: Consistent margins, flush-left `(a)(b)(c)(d)` badges, harmonious whitespace.
 

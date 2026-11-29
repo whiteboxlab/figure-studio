@@ -209,16 +209,31 @@ def resolve_one(opener, raw_spec: str, out_dir: Path, use_global_cache: bool = T
         candidates = []
 
     safe_name = re.sub(r"[^a-zA-Z0-9_\-]", "_", alias)
-    cache_file = GLOBAL_CACHE / f"{re.sub(r'[^a-zA-Z0-9_\\-]', '_', slug.lower())}.svg"
+    tint_hex: str | None = None
+    if not candidates and slug.lower().startswith("lucide/"):
+        glyph_spec = slug.split("/", 1)[1].strip()
+        if "#" in glyph_spec:
+            glyph_part, raw_hex = glyph_spec.split("#", 1)
+            glyph = glyph_part.strip().lower()
+            if re.fullmatch(r"[0-9a-fA-F]{3}|[0-9a-fA-F]{6}", raw_hex.strip()):
+                tint_hex = "#" + raw_hex.strip().upper()
+        else:
+            glyph = glyph_spec.lower()
+        candidates.append((f"https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/{glyph}.svg", f"lucide ({glyph})"))
+
+    cache_key = re.sub(r"[^a-zA-Z0-9_\-]", "_", slug.lower())
+    cache_file = GLOBAL_CACHE / f"{cache_key}.svg"
     out_file = out_dir / f"{safe_name}.svg"
 
-    if not candidates and slug.lower().startswith("lucide/"):
-        glyph = slug.split("/", 1)[1].strip().lower()
-        candidates.append((f"https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/{glyph}.svg", f"lucide ({glyph})"))
+    def finalize_svg(raw_txt: str) -> str:
+        norm = normalize_svg_viewbox(raw_txt)
+        if tint_hex:
+            norm = re.sub(r"currentColor", tint_hex, norm, flags=re.I)
+        return norm
 
     # Use local cache first when enabled and not an explicit direct-url override
     if use_global_cache and not is_direct_url and not candidates and cache_file.exists() and cache_file.stat().st_size > 80:
-        txt = normalize_svg_viewbox(cache_file.read_text(encoding="utf-8", errors="replace"))
+        txt = finalize_svg(cache_file.read_text(encoding="utf-8", errors="replace"))
         svg_bytes = txt.encode("utf-8")
         out_file.write_bytes(svg_bytes)
         b64 = base64.b64encode(svg_bytes).decode("ascii")
@@ -261,7 +276,7 @@ def resolve_one(opener, raw_spec: str, out_dir: Path, use_global_cache: bool = T
             if "<svg" not in txt.lower():
                 last_err = f"non-svg payload from {url}"
                 continue
-            txt = normalize_svg_viewbox(txt)
+            txt = finalize_svg(txt)
             norm_bytes = txt.encode("utf-8")
             if use_global_cache and not is_direct_url:
                 GLOBAL_CACHE.mkdir(parents=True, exist_ok=True)
