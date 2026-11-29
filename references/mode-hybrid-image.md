@@ -17,12 +17,12 @@ Self-contained handbook for diagrams and illustrations that legitimately need an
 
 ## 2. Shared Visual & Aesthetic Discipline (Self-Contained)
 
-### 2.1 Typography & Neutral-First Dual Crisp Palettes
+### 2.1 Typography & Grounded 3-Step Dual Crisp Palettes
 - **Sans-Serif Only**: `'Inter', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif` (never serif).
-- **Neutral-First Hierarchy**: Pure `#FFFFFF` canvas with quiet Neutral Slate framing (`#F8FAFC`, soft border `#CBD5E1`, crisp `#FFFFFF` inner cards) so the 3D/physical hero asset stands out effortlessly without fighting colorful borders or solid sticker bricks. Lock onto **one** official palette per figure:
-  - **Crisp Sapphire** (*engineering / robotics systems*): Primary Sapphire `#1E5AA8` (`#F0F6FE`, soft border `#9BBCE3`, soft pill `#E4EFFC`), optional secondary Pine Emerald `#177A5A` (`#EFFAF5`, `#97CCB7`) or Indigo `#5E43B3` (`#F6F3FD`, `#BDB0E6`), restricted signal accents Warm Amber `#C27018` (`#FDF2E1`) & Rose Garnet `#B83B3E` (`#FDF0F0`).
-  - **Journal Bright** (*academic Figure 1 / bright conceptual teasers*): Primary Cerulean `#1864A8` (`#F3F8FD`, soft border `#9BC0E3`, soft pill `#E5F1FB`), optional secondary Botanical Green `#16825B` (`#F2FBF7`, `#96CEB8`) or Orchid `#6C46B8` (`#F7F4FD`, `#C1B1E8`), restricted signal accents Golden Marigold `#CC7712` (`#FEF3DF`) & Soft Coral `#BE4239` (`#FDF1F0`).
-- **Restraint Rules**: Never use wide saturated solid white-text bars (`> 56×16px`), heavy colored panel header strips, cross-hue nested boxes, or red/amber full-panel fills. Use Soft Pill Fill + Deep Ink for tags and status pills.
+- **Grounded 3-Step Contrast**: Pure `#FFFFFF` canvas with crisp medium-dark structural borders (`1.5–1.8px`), clean `#FFFFFF` / light-tinted card interiors, and `1–3` selective cool solid focal anchors + vibrant solid micro-visual bars so the surrounding vector skeleton matches the studio richness of the 3D focal asset. Lock onto **one** official palette per figure:
+  - **Crisp Sapphire** (*engineering / robotics systems*): Neutral Slate `#52657D` (`#F5F7FA`), Primary Sapphire `#1E5AA8` (`#F0F6FE` / `#D8E8FC`), Secondary Pine Emerald `#177A5A` (`#EFFAF5` / `#CEEFE0`), Accent Warm Amber `#C27018` (`#FEF7EC`), Restrained Signal Rose Garnet `#C2383B` (outline/arrow only).
+  - **Journal Bright** (*academic Figure 1 / bright conceptual teasers*): Light Slate `#566578` (`#F7F8FA`), Primary Cerulean `#1864A8` (`#F3F8FD` / `#D9ECFA`), Secondary Botanical Green `#16825B` (`#F2FBF7` / `#D1F0E3`), Accent Marigold `#CC7712` (`#FFF9EE`), Restrained Signal Soft Coral `#CA3E34` (outline/arrow only).
+- **Surgical Restraint**: Never use wide solid alarm-red/orange bricks, heavy pink/peach panels, 4–5 color rainbow walls, or cross-hue nested boxes; keep routine tags in soft stepped fills + deep ink.
 - **Domain Style Alignment (For Generated Visual Subjects)**:
   - *Robotics / Embodied / CV / 3D*: Clean isometric or 3/4 studio-lit geometric renders, crisp depth cues, soft neutral shadows only on the isolated object itself, pure white studio sweep backdrop harmonizing with the chosen palette.
   - *Biology / Chemistry / Materials*: Clean flat-shaded scientific journal illustration with restrained matte tones and zero stock-photo clutter.

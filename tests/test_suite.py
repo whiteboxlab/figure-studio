@@ -36,26 +36,33 @@ def test_mode1_archetype_and_vector_audit(tmp: Path) -> None:
     dr_data = json.loads(r_dr.stdout)
     assert dr_data["archetypes"][0]["id"] == "eng-multi-region-dr", f"Unexpected DR archetype: {dr_data['archetypes'][0]['id']}"
 
-    # 2. Vector auditor catches strict XML comment bug (--), negative padding overflow, wide solid brick, palette overload, meta leak, ASCII ->, serif, overlap, line-hit, slant
+    r_ag = run_cmd([sys.executable, str(SCRIPTS / "select_archetype.py"), "--query", "AI Agent workflow react planner tool-calling reflection sandbox hitl memory loop", "--domain", "auto", "--top", "2"])
+    assert json.loads(r_ag.stdout)["archetypes"][0]["id"] == "agent-cognitive-loop"
+
+    r_kf = run_cmd([sys.executable, str(SCRIPTS / "select_archetype.py"), "--query", "Kafka broker partition ISR replication KRaft consensus cluster consumer-group", "--domain", "auto", "--top", "2"])
+    assert json.loads(r_kf.stdout)["archetypes"][0]["id"] == "eng-cluster-control-data"
+
+    # 2. Vector auditor catches strict XML comment bug (--), negative padding overflow, jarring red/amber bricks, rainbow outer zones, meta leak, ASCII ->, verbose copy, serif, overlap, line-hit, slant
     bad_svg = tmp / "bad.svg"
     bad_svg.write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420">'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 420" width="1100" height="420">'
         '<!-- broken comment with -- double hyphen -->'
-        '<rect x="0" y="0" width="1000" height="420" fill="#FFFFFF"/>'
+        '<rect x="0" y="0" width="1100" height="420" fill="#FFFFFF"/>'
         '<text x="40" y="34" font-size="14" fill="#334155">Crisp Sapphire pipeline -> stage2 with an excessively verbose subtitle explaining every single step in full prose</text>'
-        '<rect x="40" y="50" width="160" height="100" rx="8" fill="#F0F6FE" stroke="#1E5AA8" stroke-width="2"/>'
-        '<rect x="220" y="50" width="160" height="100" rx="8" fill="#EFFAF5" stroke="#177A5A" stroke-width="2"/>'
-        '<rect x="400" y="50" width="160" height="100" rx="8" fill="#FBE7C6" stroke="#C27018" stroke-width="2"/>'
-        '<rect x="580" y="50" width="160" height="100" rx="8" fill="#F6F3FD" stroke="#5E43B3" stroke-width="2"/>'
-        '<rect x="760" y="50" width="180" height="100" rx="8" fill="#FEF2F2" stroke="#C2383B" stroke-width="2"/>'
-        '<rect x="770" y="110" width="150" height="22" rx="4" fill="#C2383B"/>'
-        '<text x="40" y="280" font-size="12" fill="#475569">这是一条非常冗长的描述性灰字废话用来测试长句拦截器是否能够准确捕获框内小作文</text>'
-        '<rect x="40" y="180" width="110" height="46" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>'
-        '<text x="95" y="208" text-anchor="middle" font-size="16" fill="#0F172A">Way Too Long Box Text Here</text>'
-        '<text x="320" y="210" font-size="16" font-family="Times New Roman, serif" fill="#0F172A">Serif Bad</text>'
-        '<text x="335" y="214" font-size="16" fill="#0F172A">Collision Text</text>'
-        '<line x1="200" y1="330" x2="600" y2="360" stroke="#1E5AA8" stroke-width="2"/>'
-        '<text x="400" y="348" text-anchor="middle" font-size="14" fill="#0F172A">Sliced Label</text>'
+        '<rect x="20" y="50" width="205" height="150" rx="8" fill="#F0F6FE" stroke="#1E5AA8" stroke-width="2"/>'
+        '<rect x="235" y="50" width="205" height="150" rx="8" fill="#EFFAF5" stroke="#177A5A" stroke-width="2"/>'
+        '<rect x="450" y="50" width="205" height="150" rx="8" fill="#FBE7C6" stroke="#C27018" stroke-width="2"/>'
+        '<rect x="665" y="50" width="205" height="150" rx="8" fill="#F5F2FD" stroke="#5E43B3" stroke-width="2"/>'
+        '<rect x="880" y="50" width="205" height="150" rx="8" fill="#FEF2F2" stroke="#C2383B" stroke-width="2"/>'
+        '<rect x="895" y="110" width="150" height="22" rx="4" fill="#C2383B"/>'
+        '<rect x="465" y="110" width="150" height="22" rx="4" fill="#C27018"/>'
+        '<text x="40" y="290" font-size="12" fill="#475569">这是一条非常冗长的描述性灰字废话用来测试长句拦截器是否能够准确捕获框内小作文</text>'
+        '<rect x="40" y="220" width="110" height="46" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>'
+        '<text x="95" y="248" text-anchor="middle" font-size="16" fill="#0F172A">Way Too Long Box Text Here</text>'
+        '<text x="320" y="250" font-size="16" font-family="Times New Roman, serif" fill="#0F172A">Serif Bad</text>'
+        '<text x="335" y="254" font-size="16" fill="#0F172A">Collision Text</text>'
+        '<line x1="200" y1="350" x2="600" y2="380" stroke="#1E5AA8" stroke-width="2"/>'
+        '<text x="400" y="368" text-anchor="middle" font-size="14" fill="#0F172A">Sliced Label</text>'
         '</svg>',
         encoding="utf-8",
     )
@@ -65,28 +72,29 @@ def test_mode1_archetype_and_vector_audit(tmp: Path) -> None:
     warn_kinds = {w["kind"] for w in bad_json["warnings"]}
     for expected_err in ("xml-syntax", "box-overflow", "serif-font", "text-overlap", "connector-hits-text"):
         assert expected_err in err_kinds, f"Missing error {expected_err}: {err_kinds}"
-    for expected_warn in ("electric-color", "near-axis-slant", "wide-solid-brick", "palette-overload", "jarring-panel-fill", "meta-label-leak", "ascii-arrow", "verbose-subtitle", "long-body-text"):
+    for expected_warn in ("electric-color", "near-axis-slant", "jarring-red-brick", "jarring-amber-brick", "palette-overload", "jarring-panel-fill", "meta-label-leak", "ascii-arrow", "verbose-subtitle", "long-body-text"):
         assert expected_warn in warn_kinds, f"Missing warning {expected_warn}: {warn_kinds}"
 
-    # 3. Clean v1.2 neutral-first SVG (with micro-visual, silhouette & SI unit dot) passes --strict with 0 errors / 0 warnings
+    # 3. Grounded 3-step SVG (with earned Sapphire/Emerald focal anchors, micro-visual solid bars, silhouette & SI unit dot) passes --strict with 0 errors / 0 warnings
     good_svg = tmp / "good.svg"
     good_png = tmp / "good.png"
     good_svg.write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 380" width="840" height="380">'
         '<rect x="0" y="0" width="840" height="380" fill="#FFFFFF"/>'
-        '<rect x="36" y="36" width="350" height="308" rx="12" fill="#F0F6FE" stroke="#9BBCE3" stroke-width="1.5"/>'
-        '<text x="60" y="72" font-size="17" font-weight="700" fill="#0F172A">Core Engine</text>'
-        '<rect data-role="silhouette" x="66" y="102" width="290" height="120" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>'
-        '<rect x="60" y="108" width="290" height="120" rx="8" fill="#FFFFFF" stroke="#9BBCE3" stroke-width="1.4"/>'
+        '<rect x="36" y="36" width="350" height="308" rx="12" fill="#F0F6FE" stroke="#1E5AA8" stroke-width="1.8"/>'
+        '<rect x="54" y="54" width="120" height="24" rx="5" fill="#1E5AA8"/>'
+        '<text x="114" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Core Engine</text>'
+        '<rect data-role="silhouette" x="66" y="102" width="290" height="120" rx="8" fill="#D8E8FC" stroke="#7A96B8" stroke-width="1"/>'
+        '<rect x="60" y="108" width="290" height="120" rx="8" fill="#FFFFFF" stroke="#1E5AA8" stroke-width="1.5"/>'
         '<text x="80" y="140" font-size="14" font-weight="700" fill="#0F172A">Matcher (34 Ω·cm²)</text>'
         '<g data-role="micro-visual">'
         '<line x1="80" y1="190" x2="220" y2="205" stroke="#1E5AA8" stroke-width="1.4"/>'
-        '<rect x="240" y="176" width="80" height="22" rx="4" fill="#1E5AA8"/>'
+        '<rect x="240" y="176" width="80" height="22" rx="4" fill="#177A5A"/>'
         '</g>'
-        '<rect x="460" y="36" width="344" height="308" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>'
+        '<rect x="460" y="36" width="344" height="308" rx="12" fill="#EFFAF5" stroke="#177A5A" stroke-width="1.6"/>'
         '<text x="484" y="72" font-size="17" font-weight="700" fill="#0F172A">Durable Store</text>'
         '<line x1="386" y1="190" x2="458" y2="190" stroke="#1E5AA8" stroke-width="2"/>'
-        '<rect x="394" y="158" width="56" height="22" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>'
+        '<rect x="394" y="158" width="56" height="22" rx="4" fill="#FFFFFF" stroke="#52657D"/>'
         '<text x="422" y="173" text-anchor="middle" font-size="12" font-weight="600" fill="#153E75">Sync</text>'
         '</svg>',
         encoding="utf-8",

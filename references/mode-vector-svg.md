@@ -25,45 +25,58 @@ Every `<text>` element must inherit or explicitly declare:
   - **Whole-Figure Density Cap**: Keep total copy lean (`<= 900–1000` CJK-equivalent chars on a `1600×920` canvas). Replace explanatory sentences with visual glyphs (cylinders, embedding bars, waveforms, gates) and move long audit notes out of the canvas into the text summary.
   - **Clean Punctuation**: No middle-dot `·` concatenation in prose/labels (SI compound units like `Ω·cm²` or `Ω cm²` are exempt).
 
-### 1.2 Neutral-First Dual Crisp Palettes (3-Tier Hierarchy)
-Pure white canvas (`#FFFFFF` explicit first `<rect>`). Both palettes follow a strict **60–70% Neutral Base / 20–30% Structural Accent / ≤10% Signal Accent** distribution so the viewer's eye locks effortlessly onto the core architecture instead of fighting patchwork color blocks. Choose **one** palette per figure and lock all hex values strictly to it.
+### 1.2 Grounded 3-Step Dual Crisp Palettes (Publication Contrast, Zero Red-Brick Slop)
+Pure white canvas (`#FFFFFF` explicit first `<rect>`). Great technical diagrams need **3 unmistakable tonal steps** so structure reads clearly from across a room: **(1) crisp `#FFFFFF` card interiors & clean light zone tints**, **(2) grounded medium-dark structural borders (`1.5–1.8px`) & stepped micro-surfaces**, and **(3) selective solid focal anchors** (Sapphire/Emerald mechanism pills and rich solid micro-visual bars). Choose **one** palette per figure and lock all hex values strictly to it.
 
-#### Palette A: `Crisp Sapphire` (Engineering RFCs, OSS READMEs, Multi-Service Systems)
-| Tier & Semantic Role | Panel / Card Surface | Soft Container Border | Crisp Accent & Arrow | Soft Pill Fill | Deep Ink |
+#### Palette A: `Crisp Sapphire` (Engineering RFCs, OSS READMEs, Cloud & Distributed Systems)
+| Semantic Role | Zone / Card Tint | Stepped Accent / Pill Fill | Grounded Border & Arrow | Deep Ink | Earned Solid Focal Anchor *(cool/warm bars & <=4 hero headers)* |
 |---|---|---|---|---|---|
-| **Tier 1 · Neutral Slate** *(60–70%: outer zones, infra, clients, secondary rails)* | `#F8FAFC` / `#FFFFFF` | `#CBD5E1` | `#52657D` | `#F1F5F9` | `#1E293B` |
-| **Tier 2 · Sapphire Blue** *(Primary hero engine & main data path)* | `#F0F6FE` | `#9BBCE3` | `#1E5AA8` | `#E4EFFC` | `#153E75` |
-| **Tier 2 · Pine Emerald** *(Optional secondary zone: durable storage / verified path)* | `#EFFAF5` | `#97CCB7` | `#177A5A` | `#DFF4EA` | `#0F543D` |
-| **Tier 2 · Indigo Violet** *(Optional secondary zone: sandbox / policy / analytics)* | `#F6F3FD` | `#BDB0E6` | `#5E43B3` | `#EAE4FA` | `#3E2A7A` |
-| **Tier 3 · Warm Amber** *(Signal only: queue / cache / retry / trainable accent)* | *Use `#FFFFFF` card* | `#E2BA86` | `#C27018` | `#FDF2E1` | `#874A0B` |
-| **Tier 3 · Rose Garnet** *(Signal only: fault / reject / security fence / alert)* | *Use `#FFFFFF` card* | `#E5A9AC` | `#B83B3E` | `#FDF0F0` | `#8A2225` |
+| **Neutral Slate** *(framing rails, clients, control/infra)* | `#F5F7FA` / `#FFFFFF` | `#E8EEF5` | `#52657D` *(inner `#94A3B8`)* | `#1E293B` | `#3B4B61` *(step circles only)* |
+| **Sapphire Blue** *(Primary hero core & main path)* | `#F0F6FE` | `#D8E8FC` | `#1E5AA8` | `#153E75` | `#1E5AA8` *(hero pill, codec/router bars)* |
+| **Pine Emerald** *(Secondary: storage, fast path, consumers)* | `#EFFAF5` | `#CEEFE0` | `#177A5A` | `#0F543D` | `#177A5A` *(fast-path pill, verified bars)* |
+| **Warm Amber** *(Functional: quota, queue, cache, async bus)* | `#FEF7EC` | `#FBE7C6` | `#C27018` | `#874A0B` | `#C27018` *(micro-visual slots/bars only)* |
+| **Rose Garnet** *(Signal ONLY: failover, fault, security gate)* | `#FEF2F2` *(small card only)* | `#FDE2E2` | `#C2383B` | `#8A2225` | **FORBIDDEN** *(outline, text & dashed arrow only)* |
+| **Indigo Violet** *(Optional: policy/analytics if Green unused)* | `#F5F2FD` | `#E3DAF9` | `#5E43B3` | `#3E2A7A` | `#5E43B3` *(micro-visual bars only)* |
 
 #### Palette B: `Journal Bright` (Academic Figure 1s, Conceptual Comparisons, Slides)
-| Tier & Semantic Role | Panel / Card Surface | Soft Container Border | Crisp Accent & Arrow | Soft Pill Fill | Deep Ink |
+| Semantic Role | Zone / Card Tint | Stepped Accent / Pill Fill | Grounded Border & Arrow | Deep Ink | Earned Solid Focal Anchor *(cool/warm bars & <=4 hero headers)* |
 |---|---|---|---|---|---|
-| **Tier 1 · Light Slate** *(60–70%: framing panels, inputs, neutral rails)* | `#F8FAFC` / `#FFFFFF` | `#CBD5E1` | `#566578` | `#F1F5F9` | `#1E293B` |
-| **Tier 2 · Cerulean Cobalt** *(Primary hero method & main path)* | `#F3F8FD` | `#9BC0E3` | `#1864A8` | `#E5F1FB` | `#104575` |
-| **Tier 2 · Botanical Green** *(Optional secondary zone: output / positive / verified)* | `#F2FBF7` | `#96CEB8` | `#16825B` | `#E0F5EC` | `#0E593E` |
-| **Tier 2 · Orchid Purple** *(Optional secondary zone: fusion / semantics / auxiliary)* | `#F7F4FD` | `#C1B1E8` | `#6C46B8` | `#ECE5FB` | `#4A2D82` |
-| **Tier 3 · Golden Marigold** *(Signal only: trainable / queue / attention highlight)* | *Use `#FFFFFF` card* | `#E4BE86` | `#CC7712` | `#FEF3DF` | `#8F5008` |
-| **Tier 3 · Soft Coral** *(Signal only: error / ablation loss / defect / rejection)* | *Use `#FFFFFF` card* | `#E8ADA8` | `#BE4239` | `#FDF1F0` | `#8F261E` |
+| **Light Slate** *(framing panels, inputs, neutral rails)* | `#F7F8FA` / `#FFFFFF` | `#ECEFF4` | `#566578` *(inner `#94A3B8`)* | `#1E293B` | `#3D4C5E` *(step circles only)* |
+| **Cerulean Cobalt** *(Primary hero method & main path)* | `#F3F8FD` | `#D9ECFA` | `#1864A8` | `#104575` | `#1864A8` *(hero pill, method bars)* |
+| **Botanical Green** *(Secondary: output, positive, retrieval)* | `#F2FBF7` | `#D1F0E3` | `#16825B` | `#0E593E` | `#16825B` *(output/verified bars)* |
+| **Golden Marigold** *(Functional: trainable, attention, queue)* | `#FFF9EE` | `#FDEAC7` | `#CC7712` | `#8F5008` | `#CC7712` *(micro-visual bars/slots only)* |
+| **Soft Coral** *(Signal ONLY: defect, error, rejection, HITL)* | `#FFF3F2` *(small card only)* | `#FDE2E0` | `#CA3E34` | `#8F261E` | **FORBIDDEN** *(outline, text & dashed arrow only)* |
+| **Orchid Purple** *(Optional: fusion/semantics if Green unused)* | `#F7F3FD` | `#E6D9FA` | `#6C46B8` | `#4A2D82` | `#6C46B8` *(micro-visual bars only)* |
 
-### 1.3 Visual Restraint Laws (Preventing Patchwork & Jarring Color Blocks)
-- **Neutral-First Allocation**: Keep surrounding zones and supporting rails in Tier 1 Neutral (`#F8FAFC` surface, `#CBD5E1` soft border, `#FFFFFF` inner cards). Highlight the **hero core** in Tier 2 Primary Blue, and introduce at most **1** additional Tier 2 hue across the rest of the figure. Never assign every column a different chromatic hue.
-- **No Cross-Hue Nesting**: Inside a chromatic outer zone (e.g., Blue or Violet), inner cards stay crisp `#FFFFFF` with neutral or same-family soft borders. Never drop a brightly bordered red/green/purple card inside a differently colored outer container.
-- **Soft Pills Over Solid Bricks**: Use **Soft Pill Fill + Deep Ink** (with a subtle matching border) for all status tags, HTTP methods, deployment counts, stage pills, and conclusions (`Deploy ×4`, `HOT PATH`, `VERIFIED`, `REFUTED`, `FROZEN PRIOR`, `POST`). Reserve saturated solid white-text fills strictly for tiny micro-markers (`<= 48×22px`, e.g., step circles `1/2/3` or 2–4 char keys `PK`/`FK`/`P0`) — and never render wide solid bars in Amber or Red.
-- **Soft Borders, Sharp Arrows**: Outer zones and routine cards use the **Soft Container Border** column (`1.2–1.5px`); reserve **Crisp Accent & Arrow** (`1.6–2.0px`) for directed connectors, the single hero card emphasis border, and data lines.
-- **Zero Slop Surfaces**: Never use electric UI blues (`#2563EB`, `#1D4ED8`, `#0000FF`), neon hues, rainbow gradients, heavy blurry shadows, thick decorative left-edge accent strips, or heavy `36px` solid-colored panel header bands.
+### 1.3 Contrast & Restraint Laws (Grounded, Never Washed-Out, Never Patchwork)
+- **Grounded Borders, Never Pale Fog**: Outer zone panels use crisp `1.5–1.8px` grounded borders (`#52657D`, `#1E5AA8`, `#177A5A`, `#C27018`), and inner module cards use clear `1.2–1.5px` strokes (`#94A3B8` or zone border hue) so hierarchy reads crisply at thumbnail size — never wash the whole canvas into faint `#CBD5E1` pastel wireframes.
+- **Earned 3-Step Visual Anchors**: Give the hero engine and micro-visuals real tonal weight — allow `2–4` crisp solid Sapphire/Emerald focal headers (`<= 24px` tall, e.g., `Active Pod`, `Zero-Copy Fast Path`, `Canonical IR Codec`) plus rich solid stepped fills inside micro-visuals (token buckets, health bars, partition logs, waterfall spans). Keep routine metadata pills (`Deploy ×4`, `POST/GET`, `Follower P1`) in soft **Stepped Accent Pill Fill + Deep Ink** so stickers never swarm the diagram.
+- **Surgical Ban on Real Offenders Only**:
+  - **Zero wide solid Red or Amber bricks**: Never draw wide solid white-text bars in Red (`> 56px`) or full-width solid Amber (`> 110px`), and never paint large panels in heavy pink or muddy peach. Keep Red strictly to crisp outlines, text ink, dashed failover arrows, and small subtle cards (`Auto Failover Chain`).
+  - **No 4–5 Color Rainbow Columns & No Cross-Hue Nesting**: Outer zones use Neutral Slate + Primary Blue + at most `1–2` functional hues (e.g., Green + small Warm Amber accent). Never assign 4–5 different chromatic hues to outer columns, never nest a vividly different chromatic card inside another chromatic zone, and never draw thick `36px` solid colored outer-column header banners.
+  - **Zero Electric Slop**: Never use electric UI blues (`#2563EB`, `#1D4ED8`, `#0000FF`), neon hues, rainbow gradients, heavy blurry shadows, or thick decorative left-edge bars.
 
 ---
 
-## 2. Structural Composition & Topology Principles
+## 2. Spatial Topology Diversity & Structural Composition
 
-### 2.1 Deletion, Nesting Cap & Signal-First Layout
+### 2.1 Pick Topology by Physical System Nature (Break the "Left-Center-Right-Bottom" Rut!)
+Never force every architecture into the same Left → Center → Right + Bottom cookie-cutter grid. Match the canvas geometry to how the system **actually works**:
+
+| System Nature | Spatial Topology to Choose | Concrete Example |
+|---|---|---|
+| **Iterative Cognitive / Control Feedback Loop** | **Central Cyclic Loop + Peripheral Satellites** (`agent-cognitive-loop`) — dominant central `Plan → Gate → Act → Reflect` closed ring (`~50%` area) with top task entry, flanking tool/guardrail docks, and bottom memory strip | AI Agent / ReAct workflow, RL policy iteration, closed-loop control |
+| **Distributed Cluster with Separate Control & Data Planes** | **Top-Down Horizontal Planes** (`eng-cluster-control-data`) — Row 1: upstream writers / ingress; Row 2 (wide hero): horizontal multi-node cluster (`Broker 1 | Broker 2 | Broker 3`) with cross-node replication arcs; Row 3: split Control Quorum & Downstream Consumers | Apache Kafka KRaft cluster, K8s cluster, Raft/distributed DB |
+| **Multi-Tier Enterprise Platform / Defense-in-Depth** | **Top-Down Layered Stack** (`eng-layered-platform`) — clean horizontal bands from edge access through compute/orchestration down to shared storage & observability | SaaS backend platform, OS/sandbox security stack |
+| **Macro Mechanism + Internal Breakout** | **Macro-Micro Zoom** (`acad-macro-micro-zoom`) — compact overview on one side expanding via dashed zoom callouts into a detailed internal cutaway | Transformer block, attention/gating architecture |
+| **Before/After or Hot/Cold Split** | **Parallel Dual-Track / Delta** (`eng-architecture-delta`, `acad-conceptual-contrast`) — stacked or side-by-side synchronized tracks highlighting deltas | Migration RFC, CQRS, conceptual paradigm comparison |
+| **Strict Unidirectional Request / Streaming Pipeline** | **Asymmetric Left-to-Right Pipeline** (`eng-gateway-tiered`, `eng-event-streaming`) — **use ONLY when the system truly flows strictly left-to-right** | LLM API gateway, CDC ETL medallion lakehouse |
+
+### 2.2 Deletion, Nesting Cap & Visual Shape Variety
 Before placing boxes, challenge every element:
-- **Max 2 Nesting Levels**: Outer Zone → Inner Module Card (never 3-level box-in-box-in-box Russian dolls; flatten sub-items into clean inline rows or a compact micro-visual).
-- **Avoid Vertical Spreadsheets**: Never stack `> 4` narrow boxes inside a single vertical column; use asymmetric hero proportions (`40–55%` area for the core mechanism) and balanced breathing room.
-- **Zero Disconnected Islands**: Every architectural component must connect via real data/control flow or sit inside an explicitly connected group — never leave floating unattached boxes or terminate an arrow lazily on an outer zone frame instead of its real target card.
+- **Max 2 Nesting Levels**: Outer Zone → Inner Module Card (never 3-level Russian dolls).
+- **Shape Contrast Over Cookie-Cutter Card Cloning**: Never stamp the exact same rounded white card + grey top strip onto all 15 items on the canvas! Mix distinct visual silhouettes by role: stacked offset silhouettes for stateless pods, diamond gates for routing decisions, cylinders for persistent stores, horizontal slot strips for buffers/partitions, compact icon lists for clients/tools, and rich solid-bar widgets for metrics/waterfalls.
+- **Zero Disconnected Islands**: Every component must connect via real flow or sit inside an explicitly connected group — never leave floating unattached boxes or terminate arrows lazily on outer zone frames instead of real target cards.
 
 ### 2.2 Six Hard Connector & Geometry Laws
 1. **4px Spatial Grid**: Align panel origins, card dimensions, gutters (`20–28px`), and inner paddings (`12–16px`) on multiples of `4px`.
@@ -84,7 +97,7 @@ Before placing boxes, challenge every element:
 
 Let **shape and structure carry semantics** so cards stay uncluttered without grey explanatory prose:
 - **Shape Semantics Grammar**: Rounded cards (`rx="8"`) = active processes, models, or services; cylinders or sharp-edged data chips = persistent stores, tensors, or static artifacts; dashed frames = logical/trust/cluster boundaries; solid arrows = primary data flow; dashed arrows = async replication, retry, or feedback loops.
-- **Lightweight Card Header Bar (Recommended for Structured Component Cards)**: On engineering services, agents, or multi-attribute modules, dock metadata pills (`Deploy ×4`, `CORE`, `:8081`, `Frozen`) inside a crisp `28–30px` top strip matching the card's upper corner radius with an ultra-light tint (`#F4F7FA` on neutral cards, `#EBF3FD` on the single hero card) and a `1px` bottom hairline divider (`#E2E8F0` / `#C9DDF4`). This keeps metadata neatly separated from the card title and body below — strictly reserved for individual module cards (never thick colored banners on outer zone columns, and never holding wide solid dark bricks).
+- **Lightweight Card Header Bar (Selective, Not Stamped Everywhere)**: On multi-attribute service/deployment cards that carry metadata pills (`Deploy ×4`, `CORE`, `:8081`), dock those pills cleanly inside a crisp `28–30px` top strip (`#F1F5F9` neutral / `#E4EFFC` hero + `1px` bottom divider) separated from the card title and body below. Do **not** clone this top strip onto simple inputs, tools, or memory cards (let card silhouettes vary naturally across the diagram!), and never draw heavy `36px` colored banners across outer zone columns.
 
 Wrap decorative schematic/chart groups in `<g data-role="micro-visual">` so `audit_vector.mjs` exempts their internal geometric strokes from architectural connector checks while still auditing all text overlaps inside them. Mark stacked replica backdrop cards with `data-role="silhouette"` and Macro-Micro zoom callouts with `data-role="zoom-callout"`.
 
@@ -93,7 +106,7 @@ Wrap decorative schematic/chart groups in `<g data-role="micro-visual">` so `aud
 - **Database / Ledger Cylinder**: Top ellipse + body + bottom arc (avoid horizontal strokes crossing label text).
 - **Tensor / Embedding / Attention Glyphs**: Vertical vector bar strips for embeddings, stacked translucent planes for feature layers, or compact `3×4` / `4×4` matrices in 2–3 calm tonal steps — draw the mechanism instead of writing grey prose.
 - **Code Diff / Rule Snippet Card**: Soft tinted rows (`#FDF0F0` minus, `#EFFAF5` plus) with 1-line rules.
-- **Trace Waterfall / Threshold Bar**: Lightweight horizontal timeline bars in calm muted tones with a clean vertical threshold dashed line.
+- **Trace Waterfall / Health / Partition Slot Bars (Rich Solid Contrast)**: Use **solid filled bars** in Sapphire (`#1E5AA8`), Emerald (`#177A5A`), and stepped Warm Amber (`#C27018` → `#D99346` → `#E8B87D`) inside `<g data-role="micro-visual">` so gauges, token buckets, partition offset queues, and trace waterfalls look punchy and legible — never faint translucent outlines.
 - **Circuit Breaker / Gate Schematic**: Inline vector toggle (`○─/─○`) or compact `σ` / `⊕` operator circle.
 
 ---
@@ -147,13 +160,13 @@ node "<SKILL>\scripts\audit_vector.mjs" "<work_dir>\figure.svg" --out "<work_dir
 **Quality & Visual-Restraint Warnings** (resolve every real issue):
 - Tight horizontal card padding (`-1px` to `4px`), tiny fonts (`< 11px`), prose middle-dot `·`, Chinese title trailing `。`
 - Verbose body prose (`> 26` CJK-eq chars on a body line), verbose subtitle, or high whole-figure copy density (`> 1050` CJK-eq chars)
-- Electric UI colors, wide saturated solid bricks (`> 56×16px`), heavy amber/red panel fills, chromatic overload (`>= 4` distinct hue families on large containers), meta-label / raw ASCII `->` leaks
+- Electric UI colors, jarring red/amber solid bricks, excessive solid sticker sprawl (`> 5` wide solid bars outside micro-visuals), heavy pink/peach large panels, outer-zone chromatic overload (`>= 4` hue families), meta-label / raw ASCII `->` leaks
 - Accidental near-axis connector slants (`1.5°–14°`) and unhealthy canvas span (`< 45%` or `> 96%`)
 
 ### Step 5: Mandatory 7-Point Multimodal Visual Audit & Iterative Polish Loop
 Open `<work_dir>\figure.png` with `read_file` at 1:1 resolution and audit:
-1. **Color Calmness & Hierarchy**: Canvas feels crisp, airy, and neutral-first — zero loud solid red/amber bricks, zero rainbow column walls, zero cross-hue nested boxes, zero thick colored outer-zone bands.
-2. **Copy Restraint & Card Craft**: Zero redundant grey prose lines or repeated arrow info; clean Card Header Bars where metadata badges appear; legible even when scaled down to 50% column/README width or printed in grayscale.
+1. **3-Step Tonal Depth & Restraint**: Grounded crisp borders, vibrant solid micro-visual bars, and `2–4` earned cool focal anchors give unmistakable depth — zero washed-out pastel fog, zero screaming red bricks, zero 4–5 color rainbow walls, and zero cross-hue nested boxes.
+2. **Spatial Variety & Copy Restraint**: Topology genuinely fits the system (not a reflex Left-Center-Right grid), card silhouettes vary naturally by role, zero redundant grey prose lines, legible even at 50% width or in grayscale.
 3. **Topology & Connector Precision**: Zero floating disconnected cards, arrows terminate directly at actual target cards (not outer zone frames), `>= 16px` straight entry, separated parallel tracks, pill-backed edge labels.
 4. **Hero Focus**: Core engine commands `40–55%` visual authority instead of an equal-width vertical spreadsheet.
 5. **Micro-Visual & Brand Clarity**: Official brand logos (`>= 20px`) are crisp and unclipped; inline micro-visuals reinforce comprehension without visual clutter.

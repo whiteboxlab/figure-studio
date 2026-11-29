@@ -136,7 +136,10 @@ function buildAuditExpression(svgRaw, allowAssets) {
     let hasCanvasBg = false;
     const electricHits = new Set();
     const paintedRects = [];
-    const wideSolidBricks = [];
+    const jarringRedBricks = [];
+    const jarringAmberBricks = [];
+    const heavyDarkSlabs = [];
+    const coolSolidPills = [];
     const largeZoneHueFamilies = new Set();
 
     for (const rect of svg.querySelectorAll('rect')) {
@@ -167,30 +170,36 @@ function buildAuditExpression(svgRaw, allowAssets) {
 
       if (!exemptRect && hasFill) {
         const fhsl = rgbToHsl(fillRgb);
-        // Catch wide saturated solid bricks (>56px wide, >=16px tall) or wide charcoal slabs
-        if (fhsl && b.w > 56 && b.h >= 16 && b.h <= 64) {
-          const isSaturatedBrick = fhsl.l < 0.56 && fhsl.s > 0.30;
-          const isCharcoalBrick = fhsl.l < 0.38 && b.w > 64;
-          if (isSaturatedBrick || isCharcoalBrick) {
-            wideSolidBricks.push(\`\${Math.round(b.w)}x\${Math.round(b.h)} (\${fillHex})\`);
+        const fFam = hueFamily(fhsl);
+        const tag = \`\${Math.round(b.w)}x\${Math.round(b.h)} (\${fillHex})\`;
+        // Surgical solid-brick gates: ban red/wide-amber text bricks (>=18px tall) & thick dark slabs, allow up to 5 earned cool focal pills
+        if (fhsl && b.w > 56 && b.h >= 18) {
+          if (fFam === 'red' && fhsl.l < 0.58 && fhsl.s > 0.30) {
+            jarringRedBricks.push(tag);
+          } else if (fFam === 'amber' && b.w > 110 && fhsl.l < 0.56 && fhsl.s > 0.35) {
+            jarringAmberBricks.push(tag);
+          } else if (b.h > 28 && b.w > 64 && fhsl.l < 0.52 && (fhsl.s > 0.28 || fhsl.l < 0.35)) {
+            heavyDarkSlabs.push(tag);
+          } else if (b.h <= 28 && ((fhsl.l < 0.56 && fhsl.s > 0.30) || (fhsl.l < 0.38 && b.w > 64))) {
+            coolSolidPills.push(tag);
           }
         }
-        // Track chromatic hue families across large containers
-        if (b.w >= 140 && b.h >= 60) {
-          const fFam = hueFamily(fhsl);
-          if (fFam !== 'neutral') largeZoneHueFamilies.add(fFam);
-          if ((fFam === 'red' || fFam === 'amber') && fhsl && fhsl.s >= 0.35 && fhsl.l <= 0.92) {
-            warnings.push({
-              kind: 'jarring-panel-fill',
-              detail: \`Large container (\${Math.round(b.w)}x\${Math.round(b.h)}px) uses heavy \${fFam} fill (\${fillHex}); keep amber/red to subtle borders, arrows, or soft pills on #FFFFFF cards.\`,
-            });
-          }
+        // Track chromatic hue families on outer-zone scale containers
+        if (b.w >= 200 && b.h >= 140 && fFam !== 'neutral') {
+          largeZoneHueFamilies.add(fFam);
+        }
+        // Catch heavy muddy-peach or saturated pink large cards
+        if (b.w >= 200 && b.h >= 64 && (fFam === 'red' || fFam === 'amber') && fhsl && fhsl.s >= 0.40 && fhsl.l <= 0.90) {
+          warnings.push({
+            kind: 'jarring-panel-fill',
+            detail: \`Large container (\${Math.round(b.w)}x\${Math.round(b.h)}px) uses heavy \${fFam} fill (\${fillHex}); keep large red/amber panels light or white-backed.\`,
+          });
         }
       }
-      if (!exemptRect && hasStroke && b.w >= 140 && b.h >= 60) {
+      if (!exemptRect && hasStroke && b.w >= 200 && b.h >= 140) {
         const shsl = rgbToHsl(strokeRgb);
         const sFam = hueFamily(shsl);
-        if (sFam !== 'neutral' && shsl && shsl.s >= 0.28 && shsl.l <= 0.80) {
+        if (sFam !== 'neutral' && shsl && shsl.s >= 0.28 && shsl.l <= 0.72) {
           largeZoneHueFamilies.add(sFam);
         }
       }
@@ -206,16 +215,34 @@ function buildAuditExpression(svgRaw, allowAssets) {
     if (electricHits.size > 0) {
       warnings.push({ kind: 'electric-color', detail: \`Detected high-saturation electric UI color(s) [\${[...electricHits].join(', ')}]; use Crisp Sapphire (#1E5AA8) or Journal Bright (#1864A8).\` });
     }
-    if (wideSolidBricks.length > 0) {
+    if (jarringRedBricks.length > 0) {
+      warnings.push({
+        kind: 'jarring-red-brick',
+        detail: \`Found \${jarringRedBricks.length} wide solid alarm-red brick(s) [\${jarringRedBricks.slice(0, 4).join(', ')}]; reserve red for crisp outlines, text ink, and dashed failover arrows.\`,
+      });
+    }
+    if (jarringAmberBricks.length > 0) {
+      warnings.push({
+        kind: 'jarring-amber-brick',
+        detail: \`Found \${jarringAmberBricks.length} wide solid amber bar(s) [\${jarringAmberBricks.slice(0, 4).join(', ')}]; use soft tinted pills or restrict solid amber to micro-visual bars.\`,
+      });
+    }
+    if (heavyDarkSlabs.length > 0) {
       warnings.push({
         kind: 'wide-solid-brick',
-        detail: \`Found \${wideSolidBricks.length} wide solid dark/saturated rectangle(s) [\${wideSolidBricks.slice(0, 4).join(', ')}]; replace wide solid white-text bars with soft tinted pills + deep ink.\`,
+        detail: \`Found \${heavyDarkSlabs.length} thick dark solid slab(s) (>28px tall) [\${heavyDarkSlabs.slice(0, 4).join(', ')}]; use light card interior + crisp border instead.\`,
+      });
+    }
+    if (coolSolidPills.length > 5) {
+      warnings.push({
+        kind: 'solid-sticker-overload',
+        detail: \`Found \${coolSolidPills.length} solid dark/saturated pills (>5 budget) [\${coolSolidPills.slice(0, 4).join(', ')}]; keep solid fills to 2-4 focal anchors and use soft tinted pills for routine metadata.\`,
       });
     }
     if (largeZoneHueFamilies.size >= 4) {
       warnings.push({
         kind: 'palette-overload',
-        detail: \`Large containers span \${largeZoneHueFamilies.size} chromatic hue families [\${[...largeZoneHueFamilies].join(', ')}]; keep 60-70% neutral slate + 1 primary hue + at most 1 secondary zone hue.\`,
+        detail: \`Outer zones span \${largeZoneHueFamilies.size} chromatic hue families [\${[...largeZoneHueFamilies].join(', ')}]; keep outer zones to Neutral Slate + 1 primary hue + at most 1-2 functional hues.\`,
       });
     }
 

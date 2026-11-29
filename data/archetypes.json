@@ -342,6 +342,58 @@
     "keywords": ["multi-region", "active-active", "dr", "disaster-recovery", "failover", "raft", "rpo", "rto", "gslb", "两地三中心", "双活", "多活", "异地灾备", "容灾", "切流"]
   },
   {
+    "id": "agent-cognitive-loop",
+    "domain": "engineering",
+    "category": "framework",
+    "title": "Central Cognitive ReAct Loop with Peripheral Tool/Guardrail Docks & Memory Layer",
+    "aspect": "16:9",
+    "canvas": [1600, 920],
+    "zones": [
+      {"name": "Task Ingress & Context Assembly", "ratio_h": 0.16, "role": "ingress", "position": "top-left"},
+      {"name": "Central Cognitive Loop (Plan -> Policy Gate -> Act -> Observe/Reflect)", "ratio_w": 0.52, "role": "hero", "position": "center-loop"},
+      {"name": "Tool Sandbox & External MCP Dock", "ratio_w": 0.24, "role": "tools", "position": "mid-left"},
+      {"name": "HITL Guardrail, Verification & Output Delivery", "ratio_w": 0.24, "role": "delivery", "position": "mid-right"},
+      {"name": "Layered Working, Episodic & Skill Memory Plane", "ratio_h": 0.22, "role": "memory", "position": "bottom-full"}
+    ],
+    "flow": "top goal enters a dominant central 4-stage cyclic loop (Plan -> Policy Gate -> Act -> Reflect) branching laterally to sandboxed tools and HITL verification while reading/distilling to a shared bottom memory plane",
+    "micro_visuals": ["cyclic-loop-ring", "policy-gate-diamond", "sandbox-tool-slots", "trace-waterfall-bars", "memory-cylinder"],
+    "keywords": ["agent", "workflow", "react", "planner", "tool-calling", "reflection", "memory", "orchestration", "sandbox", "hitl", "llm", "mcp", "智能体", "工作流", "规划", "反思", "工具调用", "闭环"]
+  },
+  {
+    "id": "eng-cluster-control-data",
+    "domain": "engineering",
+    "category": "architecture",
+    "title": "Top-Down Horizontal Multi-Node Cluster with Separated Data Plane & Control Quorum",
+    "aspect": "16:9",
+    "canvas": [1600, 940],
+    "zones": [
+      {"name": "Upstream Producers, Partitioner & Write Buffer", "ratio_h": 0.21, "role": "producers", "position": "top-full"},
+      {"name": "Horizontal Multi-Broker Data Plane (Broker 1 | Broker 2 | Broker 3 + Cross-Node ISR Replication)", "ratio_h": 0.43, "role": "hero", "position": "middle-wide"},
+      {"name": "Metadata & Consensus Control Quorum (KRaft / Raft)", "ratio_w": 0.42, "role": "control", "position": "bottom-left"},
+      {"name": "Consumer Groups, Stream Compute & DLQ Isolation", "ratio_w": 0.58, "role": "consumers", "position": "bottom-right"}
+    ],
+    "flow": "top-down layered flow: producers batch-write downward into a wide horizontal 3-broker cluster showing inter-broker Leader/Follower ISR replication and zero-copy disk segments, coordinated from below by KRaft quorum while consumer groups and stream processors fan out on bottom-right",
+    "micro_visuals": ["partition-offset-lanes", "isr-cross-replication-arcs", "zero-copy-cylinder", "kraft-quorum-ring", "consumer-group-slots"],
+    "keywords": ["kafka", "broker", "partition", "kraft", "isr", "replication", "consumer-group", "cluster", "raft", "consensus", "distributed", "消息队列", "集群", "分区", "副本", "控制面", "数据面"]
+  },
+  {
+    "id": "eng-layered-platform",
+    "domain": "engineering",
+    "category": "layers",
+    "title": "Top-Down 4-Tier Layered Platform & Infrastructure Stack",
+    "aspect": "16:10",
+    "canvas": [1600, 940],
+    "zones": [
+      {"name": "Edge Access, Auth & Traffic Gateway Layer", "ratio_h": 0.19, "role": "edge", "position": "tier-1-top"},
+      {"name": "Core Service & Orchestration Compute Plane", "ratio_h": 0.34, "role": "hero", "position": "tier-2-mid"},
+      {"name": "Runtime Isolation / Execution Engines", "ratio_h": 0.24, "role": "runtime", "position": "tier-3-lower"},
+      {"name": "Shared Persistence, Messaging & Telemetry Foundation", "ratio_h": 0.23, "role": "foundation", "position": "tier-4-bottom"}
+    ],
+    "flow": "clean vertical top-down layered architecture eliminating rigid 3-column monotony with clear horizontal tier boundaries and focused downward service calls",
+    "micro_visuals": ["stacked-replicas", "brand-logo-tile", "cylinder-datastore", "trace-waterfall-bars"],
+    "keywords": ["platform", "layered", "stack", "microservices", "enterprise", "backend", "tier", "分层架构", "平台架构", "微服务", "企业级"]
+  },
+  {
     "id": "ana-quadrant-matrix",
     "domain": "analytical",
     "category": "quadrant",
