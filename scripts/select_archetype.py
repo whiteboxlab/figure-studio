@@ -15,6 +15,22 @@ from typing import Any
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 ARCHETYPES_PATH = SKILL_ROOT / "data" / "archetypes.json"
 
+DOMAIN_ALIASES = {
+    "auto": "auto",
+    "academic": "academic",
+    "academic-paper": "academic",
+    "paper": "academic",
+    "research": "academic",
+    "engineering": "engineering",
+    "engineering-rfc": "engineering",
+    "open-source-readme": "engineering",
+    "readme": "engineering",
+    "rfc": "engineering",
+    "analytical": "analytical",
+    "analysis": "analytical",
+    "data-plot": "analytical",
+}
+
 ZH_BRIDGE = {
     "多智能体": ["multi-agent", "agent", "framework", "orchestration"],
     "智能体": ["agent", "framework", "orchestration"],
@@ -26,6 +42,12 @@ ZH_BRIDGE = {
     "秒杀": ["concurrency", "redis", "lock", "idempotent", "inventory"],
     "幂等": ["idempotent", "transaction", "compensation"],
     "分布式事务": ["transaction", "redis", "mysql", "compensation", "saga"],
+    "两地三中心": ["multi-region", "active-active", "dr", "failover", "raft", "rpo"],
+    "双活": ["multi-region", "active-active", "dr", "failover", "raft"],
+    "多活": ["multi-region", "active-active", "dr", "failover"],
+    "容灾": ["multi-region", "dr", "failover", "rpo", "rto", "state"],
+    "异地灾备": ["multi-region", "dr", "failover", "async", "replication"],
+    "切流": ["failover", "state", "gslb", "dr"],
     "检索": ["rag", "retrieval", "vector", "rerank"],
     "向量": ["rag", "vector", "embedding"],
     "记忆": ["memory", "conceptual", "forgetting", "contrast"],
@@ -39,7 +61,8 @@ ZH_BRIDGE = {
     "治理": ["governance", "security", "policy", "observability", "taxonomy"],
     "可观测": ["observability", "trace", "waterfall", "monitoring"],
     "安全": ["security", "sandbox", "isolation", "zero-trust"],
-    "流计算": ["streaming", "kafka", "flink", "dataflow"],
+    "流计算": ["streaming", "kafka", "flink", "dataflow", "lakehouse"],
+    "湖仓": ["lakehouse", "streaming", "kafka", "flink", "iceberg", "cdc"],
     "消息队列": ["kafka", "queue", "streaming", "event"],
     "云架构": ["cloud", "aws", "gcp", "azure", "vpc", "stack"],
     "技术栈": ["stack", "cloud", "deployment"],
@@ -52,6 +75,7 @@ ZH_BRIDGE = {
     "机器人": ["robot", "embodied", "teaser", "3d"],
     "多模态": ["multimodal", "vlm", "dual-stream", "fusion"],
     "强化学习": ["rl", "dpo", "policy", "reward", "iterative"],
+    "量子": ["quantum", "decoder", "closed-loop", "dual-stream", "framework"],
 }
 
 
@@ -65,7 +89,6 @@ def extract_terms(text: str) -> list[str]:
     for zh, mapped in ZH_BRIDGE.items():
         if zh in text:
             extra.extend(mapped)
-    # Also keep 2-char Chinese n-grams for direct Chinese keyword matching
     zh_runs = re.findall(r"[\u4e00-\u9fff]+", text)
     for run in zh_runs:
         if len(run) >= 2:
@@ -121,7 +144,6 @@ def rank_archetypes(
             idf = math.log(1.0 + (n_docs - df[term] + 0.5) / (df[term] + 0.5))
             bm25 += idf * (tf * (k1 + 1.0)) / (tf + k1 * (1.0 - b_param + b_param * dl / avg_len)) * (1.0 + 0.1 * min(qf - 1, 3))
 
-        # Exact keyword hit bonus
         kw_hits = sum(1 for kw in it.get("keywords", []) if kw.lower() in query.lower() or kw in query)
         score = bm25 + 1.35 * kw_hits
         ranked.append((round(score, 4), it))
@@ -133,24 +155,33 @@ def rank_archetypes(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Select matching layout archetypes offline.")
     parser.add_argument("--query", "-q", required=True, help="Diagram topic or requirements (EN or ZH).")
-    parser.add_argument("--domain", default="auto", choices=["auto", "academic", "engineering", "analytical"])
+    parser.add_argument(
+        "--domain",
+        default="auto",
+        help="Domain filter: auto, academic, engineering, analytical (also accepts audience aliases like engineering-rfc / academic-paper / open-source-readme).",
+    )
     parser.add_argument("--category", default="", help="Optional category filter (framework, pipeline, architecture, etc.).")
     parser.add_argument("--top", "-k", type=int, default=3, help="Number of archetypes to return.")
     parser.add_argument("--json-out", default="", help="Optional file path to save output JSON.")
     args = parser.parse_args()
+
+    norm_domain = DOMAIN_ALIASES.get(args.domain.strip().lower())
+    if not norm_domain:
+        print(f"ERROR: unsupported --domain {args.domain!r}; use auto, academic, engineering, or analytical.", file=sys.stderr)
+        return 1
 
     if not ARCHETYPES_PATH.exists():
         print(f"ERROR: archetype catalog missing: {ARCHETYPES_PATH}", file=sys.stderr)
         return 1
 
     items = json.loads(ARCHETYPES_PATH.read_text(encoding="utf-8"))
-    ranked = rank_archetypes(items, args.query, args.domain, args.category)
+    ranked = rank_archetypes(items, args.query, norm_domain, args.category)
     if not ranked:
         ranked = rank_archetypes(items, args.query, "auto", "")
 
     payload = {
         "query": args.query,
-        "domain": args.domain,
+        "domain": norm_domain,
         "count": min(args.top, len(ranked)),
         "archetypes": [{"match_score": sc, **item} for sc, item in ranked[: args.top]],
     }

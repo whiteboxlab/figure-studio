@@ -1,6 +1,6 @@
 # Mode 1: Publication-Grade Pure Vector SVG Engine (Primary Default)
 
-Self-contained handbook for producing publication-quality editable vector diagrams (`.svg` + 2x `.png`) across academic method figures, open-source README architectures, engineering RFCs, and analytical diagrams. Read this file end-to-end when Mode 1 is selected; all aesthetic rules, geometry constraints, micro-visual blueprints, and verification gates needed for execution live right here.
+Self-contained handbook for producing publication-quality editable vector diagrams (`.svg` + 2x `.png`) across academic method figures, open-source README architectures, engineering RFCs, and analytical diagrams. Read this file end-to-end when Mode 1 is selected; all aesthetic rules, color hierarchy, geometry constraints, micro-visual blueprints, and verification gates live here.
 
 ---
 
@@ -11,153 +11,147 @@ Every `<text>` element must inherit or explicitly declare:
 ```
 'Inter', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif
 ```
-- **Forbidden**: Any serif typeface (`Times New Roman`, `Georgia`, `Cambria`, `SimSun`, `Songti`, generic `serif`).
+- **Forbidden**: Any serif typeface (`Times New Roman`, `Georgia`, `Cambria`, `SimSun`, `Songti`, Computer Modern, generic `serif`).
 - **Role Type Scale** (for `1600×900–980` canvas):
   - Main figure title: `23–26px`, weight `700`, color `#0F172A` (never end Chinese titles with `。`)
-  - Subtitle / scope line: `13–13.5px`, weight `400`, color `#334155`
-  - Outer panel header: `15.5–17px`, weight `700`, color `#0F172A`
+  - Subtitle / scope line: `13–13.5px`, weight `400`, color `#475569` (describe domain scope concisely; never leak palette names, mode names, or raw ASCII `->` — use Unicode `→`)
+  - Outer panel header: `15.5–17px`, weight `700`, color `#0F172A` (set directly on the clean panel surface — avoid heavy `36px` solid colored header strips)
   - Inner module title: `13.5–14.5px`, weight `700`, color `#0F172A`
   - Body / role line: `12–12.5px`, weight `400–500`, color `#334155`
-  - Edge labels / compact pills: `11.5–12px`, weight `600` (hard floor `11px`; prefer `>= 12px` for GitHub READMEs)
-- **No middle-dot `·` concatenation** in labels (use clean spacing, line breaks, or `/` when pairing two concepts).
-- **Zero prose paragraphs** inside boxes: restrict module titles to 2–6 English words (3–10 Chinese characters) and optional role captions to one concise line.
+  - Edge labels / soft pills: `11.5–12px`, weight `600` (hard floor `11px`; for math subscripts keep base symbols `13–13.5px` + subscripts `11px`; prefer `>= 12px` for GitHub READMEs)
+- **Label Discipline**:
+  - No middle-dot `·` concatenation in prose/labels (use clean spacing, line breaks, or `/`; SI scientific compound units like `Ω·cm²` or `Ω cm²` are exempt).
+  - Concise content only: module titles `2–6` English words (`3–10` Chinese chars) + at most `1–2` short role/detail lines. No prose paragraphs and no repetitive full-width slogan banners tacked onto the bottom of every card.
 
-### 1.2 Dual Crisp Publication Palettes (Choose One Per Figure)
-Pure white canvas (`#FFFFFF` explicit first `<rect>`). Both official palettes wash out muddy grey haze while avoiding harsh electric UI blue. Choose **one** palette per figure according to subject matter and visual intent, and lock all hex values strictly to that single palette:
+### 1.2 Neutral-First Dual Crisp Palettes (3-Tier Hierarchy)
+Pure white canvas (`#FFFFFF` explicit first `<rect>`). Both palettes follow a strict **60–70% Neutral Base / 20–30% Structural Accent / ≤10% Signal Accent** distribution so the viewer's eye locks effortlessly onto the core architecture instead of fighting patchwork color blocks. Choose **one** palette per figure and lock all hex values strictly to it.
 
-#### Palette A: `Crisp Sapphire` (Balanced & Grounded — Best for Engineering RFCs, OSS READMEs, Complex Multi-Zone Systems)
-| Semantic Role | Panel Surface | Stepped Emphasis Fill | Crisp Border & Arrow | Deep Text Ink | Tiny Badge Fill (`<=24px`, white text) |
+#### Palette A: `Crisp Sapphire` (Engineering RFCs, OSS READMEs, Multi-Service Systems)
+| Tier & Semantic Role | Panel / Card Surface | Soft Container Border | Crisp Accent & Arrow | Soft Pill Fill | Deep Ink |
 |---|---|---|---|---|---|
-| **Sapphire Blue** (Core compute / orchestration / primary path) | `#F0F6FE` | `#D8E8FC` | `#1E5AA8` | `#153E75` | `#1E5AA8` |
-| **Pine Emerald** (Storage / verified / durable / fast bypass) | `#EFFAF5` | `#CEEFE0` | `#177A5A` | `#0F543D` | `#177A5A` |
-| **Warm Amber** (Cache / queue / ingress guard / fast return) | `#FEF7EC` | `#FBE7C6` | `#C27018` | `#874A0B` | `#C27018` |
-| **Garnet Red** (Error / failure mode / rollback / reject) | `#FEF2F2` | `#FAD5D6` | `#C2383B` | `#8A2225` | `#C2383B` |
-| **Indigo Violet** (Evaluation / policy / security / semantics) | `#F5F2FD` | `#E3DAF9` | `#5E43B3` | `#3E2A7A` | `#5E43B3` |
-| **Cool Slate** (Neutral infra / clients / foundation rail) | `#F5F7FA` | `#E8EEF5` | `#52657D` | `#1E293B` | `#3B4B61` |
+| **Tier 1 · Neutral Slate** *(60–70%: outer zones, infra, clients, secondary rails)* | `#F8FAFC` / `#FFFFFF` | `#CBD5E1` | `#52657D` | `#F1F5F9` | `#1E293B` |
+| **Tier 2 · Sapphire Blue** *(Primary hero engine & main data path)* | `#F0F6FE` | `#9BBCE3` | `#1E5AA8` | `#E4EFFC` | `#153E75` |
+| **Tier 2 · Pine Emerald** *(Optional secondary zone: durable storage / verified path)* | `#EFFAF5` | `#97CCB7` | `#177A5A` | `#DFF4EA` | `#0F543D` |
+| **Tier 2 · Indigo Violet** *(Optional secondary zone: sandbox / policy / analytics)* | `#F6F3FD` | `#BDB0E6` | `#5E43B3` | `#EAE4FA` | `#3E2A7A` |
+| **Tier 3 · Warm Amber** *(Signal only: queue / cache / retry / trainable accent)* | *Use `#FFFFFF` card* | `#E2BA86` | `#C27018` | `#FDF2E1` | `#874A0B` |
+| **Tier 3 · Rose Garnet** *(Signal only: fault / reject / security fence / alert)* | *Use `#FFFFFF` card* | `#E5A9AC` | `#B83B3E` | `#FDF0F0` | `#8A2225` |
 
-#### Palette B: `Journal Bright` (Airy & Crisp — Best for Academic Paper Figure 1s, Conceptual Comparisons, Slides & Web Docs)
-| Semantic Role | Panel Surface | Stepped Emphasis Fill | Crisp Border & Arrow | Deep Text Ink | Tiny Badge Fill (`<=24px`, white text) |
+#### Palette B: `Journal Bright` (Academic Figure 1s, Conceptual Comparisons, Slides)
+| Tier & Semantic Role | Panel / Card Surface | Soft Container Border | Crisp Accent & Arrow | Soft Pill Fill | Deep Ink |
 |---|---|---|---|---|---|
-| **Cerulean Cobalt** (Core compute / orchestration / primary path) | `#F3F8FD` | `#D9ECFA` | `#1864A8` | `#104575` | `#1864A8` |
-| **Botanical Green** (Storage / verified / durable / fast bypass) | `#F2FBF7` | `#D1F0E3` | `#16825B` | `#0E593E` | `#16825B` |
-| **Golden Marigold** (Cache / queue / ingress guard / trainable) | `#FFF9EE` | `#FDEAC7` | `#CC7712` | `#8F5008` | `#CC7712` |
-| **Vermilion Coral** (Error / failure mode / rollback / reject) | `#FFF3F2` | `#FCD6D2` | `#CA3E34` | `#8F261E` | `#CA3E34` |
-| **Orchid Purple** (Evaluation / policy / security / semantics) | `#F7F3FD` | `#E6D9FA` | `#6C46B8` | `#4A2D82` | `#6C46B8` |
-| **Light Slate** (Neutral infra / clients / foundation rail) | `#F7F8FA` | `#ECEFF4` | `#566578` | `#1E293B` | `#3D4C5E` |
+| **Tier 1 · Light Slate** *(60–70%: framing panels, inputs, neutral rails)* | `#F8FAFC` / `#FFFFFF` | `#CBD5E1` | `#566578` | `#F1F5F9` | `#1E293B` |
+| **Tier 2 · Cerulean Cobalt** *(Primary hero method & main path)* | `#F3F8FD` | `#9BC0E3` | `#1864A8` | `#E5F1FB` | `#104575` |
+| **Tier 2 · Botanical Green** *(Optional secondary zone: output / positive / verified)* | `#F2FBF7` | `#96CEB8` | `#16825B` | `#E0F5EC` | `#0E593E` |
+| **Tier 2 · Orchid Purple** *(Optional secondary zone: fusion / semantics / auxiliary)* | `#F7F4FD` | `#C1B1E8` | `#6C46B8` | `#ECE5FB` | `#4A2D82` |
+| **Tier 3 · Golden Marigold** *(Signal only: trainable / queue / attention highlight)* | *Use `#FFFFFF` card* | `#E4BE86` | `#CC7712` | `#FEF3DF` | `#8F5008` |
+| **Tier 3 · Soft Coral** *(Signal only: error / ablation loss / defect / rejection)* | *Use `#FFFFFF` card* | `#E8ADA8` | `#BE4239` | `#FDF1F0` | `#8F261E` |
 
-**Palette Discipline**:
-- Primary headings `#0F172A` / `#111827`; secondary body `#334155` / `#475569`.
-- Use **at most 3–4 chromatic hues** per figure (plus neutral slate and crisp `#FFFFFF` inner cards).
-- **Forbidden**: Muddy grey-haze panel fills, electric UI blues (`#2563EB`, `#1D4ED8`, `#0000FF`), neon cyan/magenta, rainbow gradients, heavy blurry drop shadows, thick decorative left-edge color bars, and isolated dark solid-fill cards dropped abruptly inside a light diagram (keep solid fills strictly to compact step circles or `<= 24px` stage pills; emphasize key inner cards with stepped emphasis fill + `1.6px` border + deep ink).
+### 1.3 Visual Restraint Laws (Preventing Patchwork & Jarring Color Blocks)
+- **Neutral-First Allocation**: Keep surrounding zones and supporting rails in Tier 1 Neutral (`#F8FAFC` surface, `#CBD5E1` soft border, `#FFFFFF` inner cards). Highlight the **hero core** in Tier 2 Primary Blue, and introduce at most **1** additional Tier 2 hue across the rest of the figure. Never assign every column a different chromatic hue.
+- **No Cross-Hue Nesting**: Inside a chromatic outer zone (e.g., Blue or Violet), inner cards stay crisp `#FFFFFF` with neutral or same-family soft borders. Never drop a brightly bordered red/green/purple card inside a differently colored outer container.
+- **Soft Pills Over Solid Bricks**: Use **Soft Pill Fill + Deep Ink** (with a subtle matching border) for all status tags, HTTP methods, deployment counts, stage pills, and conclusions (`Deploy ×4`, `HOT PATH`, `VERIFIED`, `REFUTED`, `FROZEN PRIOR`, `POST`). Reserve saturated solid white-text fills strictly for tiny micro-markers (`<= 48×22px`, e.g., step circles `1/2/3` or 2–4 char keys `PK`/`FK`/`P0`) — and never render wide solid bars in Amber or Red.
+- **Soft Borders, Sharp Arrows**: Outer zones and routine cards use the **Soft Container Border** column (`1.2–1.5px`); reserve **Crisp Accent & Arrow** (`1.6–2.0px`) for directed connectors, the single hero card emphasis border, and data lines.
+- **Zero Slop Surfaces**: Never use electric UI blues (`#2563EB`, `#1D4ED8`, `#0000FF`), neon hues, rainbow gradients, heavy blurry shadows, thick decorative left-edge accent strips, or heavy `36px` solid-colored panel header bands.
 
 ---
 
-## 2. Structural Composition & Editing Principles
+## 2. Structural Composition & Topology Principles
 
-### 2.1 Deletion & Signal-First Rule
+### 2.1 Deletion, Nesting Cap & Signal-First Layout
 Before placing boxes, challenge every element:
-- Does each node carry a distinct responsibility? Merge redundant pass-through wrappers.
-- If layout proximity already communicates grouping, drop unnecessary extra arrows.
-- Give the single **core mechanism** dominant hero real estate (**40–55%** of panel area) instead of mechanical equal-width columns.
+- **Max 2 Nesting Levels**: Outer Zone → Inner Module Card (never 3-level box-in-box-in-box Russian dolls; flatten sub-items into clean inline rows or a compact micro-visual).
+- **Avoid Vertical Spreadsheets**: Never stack `> 4` narrow boxes inside a single vertical column; use asymmetric hero proportions (`40–55%` area for the core mechanism) and balanced breathing room.
+- **Zero Disconnected Islands**: Every architectural component must connect via real data/control flow or sit inside an explicitly connected group — never leave floating unattached boxes or terminate an arrow lazily on an outer zone frame instead of its real target card.
 
 ### 2.2 Six Hard Connector & Geometry Laws
-1. **4px Spatial Grid**: Align panel origins, card widths/heights, gutters (`20–28px`), and inner paddings (`12–16px`) cleanly on multiples of 4px.
-2. **Layer Order (Connectors Behind Cards)**: Paint background canvas → outer zone panels → connector lines/curves → inner module cards → pill-backed edge labels → text, so strokes never bleed over box borders.
-3. **Deliberate Routing**: Use straight horizontal/vertical spines for primary backbones, rounded orthogonal elbows (`Q` radius `8px`) for multi-tier engineering topologies, and smooth cubic Beziers (`C`) for fan-in/fan-out or feedback arcs. Never draw accidental slight-slant diagonal lines between near-aligned nodes.
-4. **Uniform Multi-Port Spacing**: When `N` edges enter or leave the same box face of length `L`, space attachment points cleanly at `L * k / (N + 1)` with `>= 14px` separation and `>= 16px` straight entry before every arrowhead.
-5. **Zero Unbacked Text Crossings**: Never route any connector across a box it does not attach to, and never let a stroke slice bare text. Every label placed near or on a connector must sit on an opaque white/panel-tinted pill `<rect rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>`.
-6. **Conservative Text Width Budgeting**: Reserve generous internal card padding (`>= 14px` per side). Estimate text span conservatively before writing SVG: `fontSize * 1.08` per CJK character and `fontSize * 0.62` per Latin character.
+1. **4px Spatial Grid**: Align panel origins, card dimensions, gutters (`20–28px`), and inner paddings (`12–16px`) on multiples of `4px`.
+2. **Layer Order (Connectors Behind Cards)**: Paint background canvas → outer zone panels → connector strokes → inner module cards → pill-backed edge labels → text.
+3. **Deliberate Routing**: Straight horizontal/vertical spines for primary backbones, rounded orthogonal elbows (`Q` radius `8px`) for multi-tier topologies, and smooth cubic Beziers (`C`) for fan-in/fan-out or feedback loops. Never draw accidental near-axis slants (`1.5°–14°`) or glue parallel tracks within `< 8px`.
+4. **Uniform Multi-Port Spacing**: When `N` edges enter or leave one face of length `L`, space ports evenly at `L * k / (N + 1)` with `>= 14px` separation and `>= 16px` straight entry before arrowheads.
+5. **Zero Unbacked Text Crossings**: Never route a connector across an unrelated box or bare text. Every edge label sits on an opaque pill (`<rect rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.9"/>`).
+6. **Conservative Text Width Budgeting**: Reserve `>= 14px` horizontal padding inside cards. Estimate width conservatively: `fontSize * 1.08` per CJK character and `fontSize * 0.62` per Latin character.
 
-### 2.3 Domain & Audience Adaptation
-- **Academic Paper (`academic-paper`)**: Use numbered panel headers `(a)(b)(c)`, Macro-Micro zoom callouts where one critical block expands into internal mechanics, distinction between trainable (warm amber/coral) vs frozen/static (cool blue/slate) modules, inline math symbols (`⊕`, `⊗`), and exact user-supplied quantitative mini-charts only (never invent metrics).
-- **Open-Source README (`open-source-readme`)**: Keep font sizes `>= 12px` for 900px GitHub viewport legibility, map every node 1:1 to real components, fetch **genuine official brand SVG logos** for named technologies via `scripts/brand_icons.py`, and include zero academic filler.
-- **Company Engineering RFC (`engineering-rfc`)**: Prioritize unambiguous state transitions, failure/rollback/compensation swimlanes, explicit keys/locks/protocols (`requestId`, `FOR UPDATE`, `TTL`), and zero decorative cartoons.
+### 2.3 Domain Adaptation
+- **Academic Paper (`academic-paper`)**: Numbered headers `(a)(b)(c)`, Macro-Micro zoom callouts, calm Blue (frozen/prior) vs subtle Amber accent (trainable), crisp math typography (`13.5px` base + `11px` subscripts), and user-supplied compact result insets only.
+- **Open-Source README (`open-source-readme`)**: `>= 12px` body text for 900px GitHub viewport legibility, 1:1 component fidelity, genuine official brand SVG logos (`>= 20–24px`) via `scripts/brand_icons.py`, zero academic filler.
+- **Company Engineering RFC (`engineering-rfc`)**: Unambiguous state transitions, explicit protocols/keys/locks (`FOR UPDATE`, `TTL`, `RPO = 0`), clear failover/rollback paths, and zero decorative clutter.
 
 ---
 
 ## 3. High-Signal Micro-Visual Vocabulary (Replacing Empty Boxes)
 
-Upgrade meaningful slots with crisp pure-SVG micro-visuals so readers grasp mechanisms in 3 seconds:
-- **Official Brand Logo Tile** (OSS / Cloud): Clean `#FFFFFF` tile (`rx="6"`, subtle `#CBD5E1` border) holding an embedded official brand SVG fetched via `scripts/brand_icons.py` (never redraw or recolor official trademarks).
-- **Stacked Replicas**: 2 offset silhouette cards (`dx=+6, dy=-6`) behind a stateless service panel to signify horizontal scaling.
-- **Database / Ledger Cylinder**: Top ellipse + body + front bottom arc (avoid inner horizontal lines crossing label text).
-- **Token / Feature / Shard Matrix**: Compact `3×4` or `4×4` grid of rounded `10px` squares in 2–3 tonal steps of the zone hue.
-- **Code Diff / Rule Snippet Card**: Soft tinted rows (`#FEF2F2` minus row, `#EFFAF5` plus row) with crisp short snippets.
-- **Trace Waterfall / TTL Progress Bar**: Lightweight horizontal timeline bars with explicit threshold dashed line and fault highlight box.
-- **Circuit Breaker / Gate Schematic**: Compact inline vector toggle symbol (`○─/─○`) or funnel decision diamond.
-- **Macro-Micro Zoom Breakout**: Dashed callout lines expanding a compact block inside Panel A into an enlarged internal view in Panel B.
-- **Inline Stroke Icons**: Crisp `16–18px` monochrome stroke icons (`stroke-width="1.6"`, `stroke-linecap="round"`, `stroke-linejoin="round"`) for shield, lock, clock, document, code brackets, funnel, and pulse.
+Wrap decorative schematic/chart groups in `<g data-role="micro-visual">` so `audit_vector.mjs` exempts their internal geometric strokes from architectural connector checks while still auditing all text overlaps inside them. Mark stacked replica backdrop cards with `data-role="silhouette"` and Macro-Micro zoom callouts with `data-role="zoom-callout"`.
 
-Mark purely decorative chart axes, gridlines, or angled Macro-Micro zoom callout lines with `data-role="chart-grid"`, `data-role="axis"`, or `data-role="zoom-callout"` so the connector auditor distinguishes them from semantic orthogonal arrows.
+- **Official Brand Logo Tile** (OSS / Cloud): Clean `28–32px` `#FFFFFF` tile (`rx="6"`, `#CBD5E1` border) holding an authentic brand SVG (`20–24px` icon size so logos stay crisp, never shrunk to unreadable `14px` dots).
+- **Stacked Replicas**: 1–2 offset silhouette cards (`dx=+6, dy=-6`, `data-role="silhouette"`) behind a stateless service card.
+- **Database / Ledger Cylinder**: Top ellipse + body + bottom arc (avoid horizontal strokes crossing label text).
+- **Token / Attention / Shard Matrix**: Compact `3×4` or `4×4` rounded squares in 2–3 calm tonal steps of a single hue.
+- **Code Diff / Rule Snippet Card**: Soft tinted rows (`#FDF0F0` minus, `#EFFAF5` plus) with concise 1-line rules.
+- **Trace Waterfall / Threshold Bar**: Lightweight horizontal timeline bars in calm muted tones (avoid thick rainbow crayon bars) with a clean vertical threshold dashed line.
+- **Circuit Breaker / Gate Schematic**: Inline vector toggle (`○─/─○`) or compact `σ` / `⊕` gate symbol.
+- **Inline Stroke Icons**: Crisp `16–18px` monochrome stroke icons (`stroke-width="1.6"`, round caps/joins).
 
 ---
 
 ## 4. Mandatory 5-Step Execution Workflow
 
 ### Step 1: Select Layout Archetype & Plan Contract
-Run the offline archetype selector to pull matching academic or engineering layout blueprints:
+Run the offline archetype selector (accepts `--domain auto | academic | engineering | analytical` as well as audience aliases like `engineering-rfc` / `academic-paper` / `open-source-readme`):
 
 ```powershell
 uv run --no-project python "<SKILL>\scripts\select_archetype.py" --query "<topic keywords in EN or ZH>" --domain auto --top 3 --json-out "<work_dir>\archetypes.json"
 ```
 
-Review the matched archetype(s) and write `<work_dir>\contract.json` specifying:
-- `canvas`: `[width, height]` (default `[1600, 940]`, adapt to `[1600, 860..1020]` so cards stay balanced)
-- `audience`: `academic-paper | open-source-readme | engineering-rfc`
-- `palette`: `"crisp-sapphire"` or `"journal-bright"` + exact hexes chosen (max 3–4 chromatic hues)
-- `zones`: explicit `(x, y, w, h)` coordinates with hero allocation (`40–55%`)
-- `microVisuals`: which concrete domain-faithful visual widgets go inside which zones
-- `brandIcons`: list of named real technologies (if any) to fetch official logos for
+Write `<work_dir>\contract.json` defining `canvas`, `audience`, `palette` (`"crisp-sapphire"` or `"journal-bright"`), `zones` (explicit neutral vs primary/secondary hue allocation), `microVisuals`, and `brandIcons`.
 
 ### Step 2: Fetch Genuine Brand Marks (When Named Tech/Cloud Brands Appear)
-If the diagram names concrete technologies (e.g., `redis`, `mysql`, `postgresql`, `kafka`, `kubernetes`, `docker`, `openai`, `anthropic`, `gemini`, `nextjs`, `react`, `fastapi`, `github`, `python`, `rust`, `go`, `aws`, `cloudflare`, `stripe`, `vercel`, `nginx`), fetch official SVG marks rather than inventing fake icons:
+Fetch official SVG logos via `scripts/brand_icons.py` (automatically normalizes missing `viewBox` attributes and merges cleanly into `manifest.json`; add `--no-global-cache` for isolated runs):
 
 ```powershell
-uv run --no-project python "<SKILL>\scripts\brand_icons.py" --out "<work_dir>\icons" redis mysql openai anthropic gemini kubernetes
+uv run --no-project python "<SKILL>\scripts\brand_icons.py" --out "<work_dir>\icons" redis postgresql kafka flink iceberg minio kubernetes
 ```
 
-Embed fetched SVGs cleanly inside `<image x="..." y="..." width="24" height="24" href="{{ICON_redis}}"/>` placeholders and inject automatically via `uv run --no-project python "<SKILL>\scripts\brand_icons.py" --out "<work_dir>\icons" --inject "<work_dir>\figure.svg"` (avoids manually pasting large base64 strings; check `wide_wordmark` in `manifest.json` so wide horizontal logos get wider boxes). Keep each brand mark in its authentic original colors on a white tile (or dark tile if `white_only: true`).
+Place `<image x="..." y="..." width="24" height="24" href="{{ICON_redis}}"/>` placeholders in a clean template (`figure.src.svg`), copy to `figure.svg`, and run `--inject`:
 
-### Step 3: Author Pure Editable Vector SVG (`figure.svg`)
-Write `<work_dir>\figure.svg`:
-- Explicit `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 W H" width="W" height="H" role="img" aria-labelledby="fig-title fig-desc">` with `<title id="fig-title">` and `<desc id="fig-desc">`.
-- Explicit full-canvas white `<rect x="0" y="0" width="W" height="H" fill="#FFFFFF"/>` immediately after `<defs>`.
-- Semantic arrowhead `<marker>` definitions matching the chosen palette (`Crisp Sapphire`: `#1E5AA8`, `#177A5A`, `#C27018`, `#C2383B`, `#5E43B3`, `#52657D`; or `Journal Bright`: `#1864A8`, `#16825B`, `#CC7712`, `#CA3E34`, `#6C46B8`, `#566578`).
-- Pure native SVG `<text>` / `<tspan>` only (**zero `<foreignObject>`**, **zero whole-canvas `<image>`**, **zero blurry `<filter>` shadows**).
+```powershell
+uv run --no-project python "<SKILL>\scripts\brand_icons.py" --out "<work_dir>\icons" --inject "<work_dir>\figure.svg"
+```
 
-### Step 4: Run Deterministic Headless DOM Audit (`audit_vector.mjs --strict`)
-Render a 2x Retina PNG and execute full real-browser geometry, typography, connector, and palette checks:
+Check `wide_wordmark` in `manifest.json` so wide horizontal logos get appropriately wider `<image>` boxes. Keep every trademark in its original official colors.
 
+### Step 3: Author Valid Pure-XML Editable SVG (`figure.svg`)
+Write strict XML 1.0 `<work_dir>\figure.svg`:
+- Explicit `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 W H" width="W" height="H" role="img" aria-labelledby="fig-title fig-desc">` with `<title>` and `<desc>`.
+- Never put `--` inside XML comments (`<!-- ... -->`) and always escape `&` (`&amp;`), `<` (`&lt;`), `>` (`&gt;`) inside text/attributes.
+- Explicit full-canvas white `<rect x="0" y="0" width="W" height="H" fill="#FFFFFF"/>` right after `<defs>`.
+- Pure native `<text>` / `<tspan>` only (**zero `<foreignObject>`**, **zero whole-canvas `<image>`**, **zero blurry `<filter>` shadows**).
+
+### Step 4: Run Strict XML + Headless DOM Audit (`audit_vector.mjs --strict`)
 ```powershell
 node "<SKILL>\scripts\audit_vector.mjs" "<work_dir>\figure.svg" --out "<work_dir>\figure.png" --scale 2 --json "<work_dir>\audit.json" --strict
 ```
 
-**Hard Gate (`errorCount === 0`)** verifies:
-- Valid XML, valid `viewBox`, opaque light canvas background, zero `<foreignObject>`, zero raster-cheat large `<image>`
+**Hard Gate (`errorCount === 0`)**:
+- Strict XML 1.0 parsing (`DOMParser('image/svg+xml')` catches broken comments, unescaped `&`/`<`, invalid markup)
+- Valid positive `viewBox`, opaque light canvas `<rect>`, zero `<foreignObject>`, zero Mode 1 raster cheats
 - Zero forbidden serif fonts
-- Zero canvas-edge overflows
-- Zero container box text overflows (computed via `getBoundingClientRect()` in viewBox space across nested transforms)
-- Zero text-to-text collisions
-- Zero unbacked connector-through-text hits (checks `<path>`, `<line>`, and `<polyline>`)
+- Zero canvas-edge overflows and zero box overflows (including negative side padding `< -1px`)
+- Zero text-to-text overlaps
+- Zero unbacked connector-through-text hits across `<path>`, `<line>`, `<polyline>`
 
-**Warning Gate** surfaces (resolve every real issue):
-- Tight horizontal card padding (`< 4px`)
-- Tiny text (`< 11px`), middle-dot `·` labels, Chinese title trailing `。`
-- Electric banned UI colors (`#2563EB`, `#1D4ED8`, `#0000FF`, neon hues)
-- Accidental near-axis diagonal connector slants (`2°–14°` drift)
-- Unhealthy canvas span coverage (`< 45%` sparse or `> 96%` cramped)
+**Quality & Visual-Restraint Warnings** (resolve every real issue):
+- Tight horizontal card padding (`-1px` to `4px`), tiny fonts (`< 11px`), prose middle-dot `·`, Chinese title trailing `。`
+- Electric UI colors, wide saturated solid bricks (`> 56×16px`), chromatic overload (`>= 4` distinct hue families on large containers), meta-label / raw ASCII `->` leaks
+- Accidental near-axis connector slants (`1.5°–14°`) and unhealthy canvas span (`< 45%` or `> 96%`)
 
 ### Step 5: Mandatory 7-Point Multimodal Visual Audit & Iterative Polish Loop
-Open `<work_dir>\figure.png` with `read_file` and inspect every detail at 1:1 resolution (never rubber-stamp based on `0 errors` alone):
+Open `<work_dir>\figure.png` with `read_file` at 1:1 resolution and audit:
+1. **Color Calmness & Hierarchy**: Canvas feels crisp, airy, and neutral-first — zero loud solid red/amber bricks, zero rainbow column walls, zero cross-hue nested boxes, zero heavy colored panel header strips.
+2. **Text Fit & Conciseness**: Comfortable breathing room inside every card, max 2 nesting levels, no repetitive card-footer slogans, legible `>= 11.5–12px` sans-serif text.
+3. **Topology & Connector Precision**: Zero floating disconnected cards, arrows terminate directly at actual target cards (not outer zone frames), `>= 16px` straight entry, separated parallel tracks, pill-backed edge labels.
+4. **Hero Focus**: Core engine commands `40–55%` visual authority instead of an equal-width vertical spreadsheet.
+5. **Micro-Visual & Brand Clarity**: Official brand logos (`>= 20px`) are crisp and unclipped; inline micro-visuals reinforce comprehension without visual clutter.
+6. **Domain Truth**: Every protocol, equation, symbol, and data point matches the user's specification with zero fabrication or leaked meta-labels.
+7. **Deletion Pass**: Trim redundant boxes, filler subtitles, or empty dead zones.
 
-1. **Text Fit & Kerning**: Every English and Chinese string breathes comfortably inside its card with balanced margins and crisp legibility.
-2. **Connector Precision**: Arrows align cleanly to box centers/ports with `>= 16px` straight entry, zero stray diagonal drifts, zero crossings over unrelated boxes, and clean pill backing on every edge label.
-3. **Hero Hierarchy**: Core mechanism visibly anchors the diagram; supporting ingress/outputs/foundation frame it cleanly without equal-width grid monotony.
-4. **Micro-Visual Craft**: Internal widgets (cylinders, diff cards, trace waterfalls, switches, brand logos) look crisp, aligned, and free of decorative line-on-text collisions.
-5. **Palette Harmony**: Colors stay locked to the chosen `Crisp Sapphire` or `Journal Bright` scheme — clean, luminous, and projector-safe with zero muddy haze, zero electric blue pop, and zero jarring dark solid blocks.
-6. **Logical & Domain Truth**: Trace every arrow end-to-end; confirm arrow directions, code snippets, protocol states, and brand icons match the specification 100% with zero contradictions or hallucinated components.
-7. **Deletion Check**: Confirm no filler text, redundant legend items, or empty dead zones remain.
-
-**Refinement Loop Policy**:
-- Complete **at least 2 targeted visual polish rounds** (each round identifying concrete spacing, alignment, micro-visual, or clarity improvements, patching `figure.svg`, re-running `audit_vector.mjs --strict`, and re-inspecting `figure.png`).
-- **Zero tolerance for hard defects** (`errorCount > 0`, typos, logic/arrow errors): continue refining up to **6 rounds** if needed. Only if hard defects still remain after 6 rounds should you restructure the overall layout or split the diagram.
+Complete **at least 2 targeted visual polish rounds** (re-running Step 4 each round). Hard defects have zero tolerance up to **6 rounds** before restructuring.

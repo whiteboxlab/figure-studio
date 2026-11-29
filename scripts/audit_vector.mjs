@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Render pure-SVG (Mode 1) or hybrid-asset SVG (Mode 2 Hybrid Composite) in
- * isolated headless Chromium at 2x DPI and execute deterministic DOM geometry,
- * typography, connector-routing, and palette checks in viewBox coordinates.
+ * isolated headless Chromium at 2x DPI and execute strict XML 1.0 validation
+ * plus deterministic DOM geometry, typography, connector-routing, and visual
+ * restraint checks in viewBox coordinates.
  *
  * Usage:
  *   node audit_vector.mjs figure.svg --out figure.png --scale 2 --json audit.json [--allow-assets] [--strict]
@@ -26,18 +27,30 @@ function parseArgs(argv) {
   return opts;
 }
 
-function buildAuditExpression(allowAssets) {
+function buildAuditExpression(svgRaw, allowAssets) {
+  const rawJson = JSON.stringify(svgRaw);
   return `(() => {
+    const RAW_SVG = ${rawJson};
     const ALLOW_ASSETS = ${allowAssets ? 'true' : 'false'};
     const errors = [];
     const warnings = [];
+
+    // 0. Strict XML 1.0 validation (catches illegal '--' in comments, unescaped '&'/'<', broken tags)
+    try {
+      const xmlDoc = new DOMParser().parseFromString(RAW_SVG, 'image/svg+xml');
+      const xmlErr = xmlDoc.querySelector('parsererror');
+      if (xmlErr) {
+        const msg = (xmlErr.textContent || 'XML parse error').replace(/\\s+/g, ' ').trim().slice(0, 220);
+        errors.push({ kind: 'xml-syntax', detail: \`Strict XML 1.0 parse error (fails in Figma/Illustrator/direct browser open): \${msg}\` });
+      }
+    } catch (e) {
+      errors.push({ kind: 'xml-syntax', detail: \`XML validation threw: \${String(e).slice(0, 180)}\` });
+    }
+
     const svg = document.querySelector('#canvas-root > svg');
     if (!svg) {
-      return { ok: false, errors: [{ kind: 'parse', detail: 'Missing root <svg> element or XML parse failure' }], warnings: [], stats: {} };
-    }
-    const perr = svg.querySelector('parsererror');
-    if (perr) {
-      return { ok: false, errors: [{ kind: 'parse', detail: perr.textContent.slice(0, 200) }], warnings: [], stats: {} };
+      errors.push({ kind: 'parse', detail: 'Missing root <svg> element or XML parse failure' });
+      return { ok: false, errors, warnings, stats: { errorCount: errors.length, warningCount: warnings.length } };
     }
 
     const vbNums = (svg.getAttribute('viewBox') || '').trim().split(/[\\s,]+/).map(Number);
@@ -58,6 +71,40 @@ function buildAuditExpression(allowAssets) {
       h: r.height * scaleY,
     });
 
+    // Color helpers for electric blue, solid-brick, and chromatic-overload checks
+    const ELECTRIC_HEX = new Set(['#2563eb', '#1d4ed8', '#0000ff', '#0055ff', '#3b82f6', '#00ffff', '#ff00ff']);
+    function parseRgb(rgbStr) {
+      const m = (rgbStr || '').match(/^rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+      return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+    }
+    function rgbToHex(rgb) {
+      if (!rgb) return '';
+      return '#' + rgb.map((n) => n.toString(16).padStart(2, '0')).join('');
+    }
+    function rgbToHsl(rgb) {
+      if (!rgb) return null;
+      const r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const l = (max + min) / 2;
+      if (max === min) return { h: 0, s: 0, l };
+      const d = max - min;
+      const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      let h = 0;
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+      return { h, s, l };
+    }
+    function hueFamily(hsl) {
+      if (!hsl || hsl.s < 0.20 || hsl.l > 0.985 || hsl.l < 0.10) return 'neutral';
+      const h = hsl.h;
+      if (h < 18 || h >= 340) return 'red';
+      if (h < 52) return 'amber';
+      if (h < 172) return 'green';
+      if (h < 248) return 'blue';
+      return 'purple';
+    }
+
     // 1. Forbidden <foreignObject> & embedded image ratio gate
     const foreignCount = svg.querySelectorAll('foreignObject').length;
     if (foreignCount > 0) {
@@ -71,7 +118,6 @@ function buildAuditExpression(allowAssets) {
       const area = b.w * b.h;
       const pct = (area / Math.max(1, vb.w * vb.h)) * 100;
       const role = (img.getAttribute('data-role') || '').toLowerCase();
-      // Small brand logos (<= 4% canvas) are always allowed; focal assets allowed up to 38% total when --allow-assets
       if (pct > 4) {
         embeddedAssetArea += area;
         if (!ALLOW_ASSETS && pct > 20) {
@@ -86,17 +132,12 @@ function buildAuditExpression(allowAssets) {
       errors.push({ kind: 'asset-area-excess', detail: \`Embedded raster assets cover \${totalAssetPct.toFixed(1)}% of canvas (>38% hybrid vector budget).\` });
     }
 
-    // 2. Collect painted rectangles & check opaque canvas backdrop + electric UI blue guard
-    const ELECTRIC_HEX = new Set(['#2563eb', '#1d4ed8', '#0000ff', '#0055ff', '#3b82f6', '#00ffff', '#ff00ff']);
-    function rgbToHex(rgbStr) {
-      const m = (rgbStr || '').match(/^rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
-      if (!m) return '';
-      return '#' + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('');
-    }
-
+    // 2. Collect painted rectangles, opaque backdrop, electric-color & visual-restraint gates
     let hasCanvasBg = false;
     const electricHits = new Set();
     const paintedRects = [];
+    const wideSolidBricks = [];
+    const largeZoneHueFamilies = new Set();
 
     for (const rect of svg.querySelectorAll('rect')) {
       if (rect.closest('defs, clipPath, mask, marker')) continue;
@@ -105,8 +146,10 @@ function buildAuditExpression(allowAssets) {
       const b = toVB(rect.getBoundingClientRect());
       if (b.w <= 3 || b.h <= 3) continue;
 
-      const fillHex = rgbToHex(st.fill);
-      const strokeHex = rgbToHex(st.stroke);
+      const fillRgb = parseRgb(st.fill);
+      const strokeRgb = parseRgb(st.stroke);
+      const fillHex = rgbToHex(fillRgb);
+      const strokeHex = rgbToHex(strokeRgb);
       if (ELECTRIC_HEX.has(fillHex)) electricHits.add(fillHex);
       if (ELECTRIC_HEX.has(strokeHex)) electricHits.add(strokeHex);
 
@@ -117,16 +160,63 @@ function buildAuditExpression(allowAssets) {
         hasCanvasBg = true;
         continue;
       }
+
       const role = (rect.getAttribute('data-role') || '').toLowerCase();
-      if (!isBg && (hasFill || hasStroke) && role !== 'bar' && role !== 'decorative') {
+      const inMicro = Boolean(rect.closest('[data-role="micro-visual"]'));
+      const exemptRect = inMicro || role === 'bar' || role === 'decorative' || role === 'silhouette' || role === 'micro-visual';
+
+      if (!exemptRect && hasFill) {
+        const fhsl = rgbToHsl(fillRgb);
+        // Catch wide saturated solid bricks (>56px wide, >=16px tall) or wide charcoal slabs
+        if (fhsl && b.w > 56 && b.h >= 16 && b.h <= 64) {
+          const isSaturatedBrick = fhsl.l < 0.56 && fhsl.s > 0.30;
+          const isCharcoalBrick = fhsl.l < 0.38 && b.w > 64;
+          if (isSaturatedBrick || isCharcoalBrick) {
+            wideSolidBricks.push(\`\${Math.round(b.w)}x\${Math.round(b.h)} (\${fillHex})\`);
+          }
+        }
+        // Track chromatic hue families across large containers
+        if (b.w >= 140 && b.h >= 60) {
+          const fFam = hueFamily(fhsl);
+          if (fFam !== 'neutral') largeZoneHueFamilies.add(fFam);
+          if ((fFam === 'red' || fFam === 'amber') && fhsl && fhsl.s >= 0.35 && fhsl.l <= 0.92) {
+            warnings.push({
+              kind: 'jarring-panel-fill',
+              detail: \`Large container (\${Math.round(b.w)}x\${Math.round(b.h)}px) uses heavy \${fFam} fill (\${fillHex}); keep amber/red to subtle borders, arrows, or soft pills on #FFFFFF cards.\`,
+            });
+          }
+        }
+      }
+      if (!exemptRect && hasStroke && b.w >= 140 && b.h >= 60) {
+        const shsl = rgbToHsl(strokeRgb);
+        const sFam = hueFamily(shsl);
+        if (sFam !== 'neutral' && shsl && shsl.s >= 0.28 && shsl.l <= 0.80) {
+          largeZoneHueFamilies.add(sFam);
+        }
+      }
+
+      if (!isBg && (hasFill || hasStroke) && !exemptRect) {
         paintedRects.push({ el: rect, box: b, area: b.w * b.h, hasFill, hasStroke, role });
       }
     }
+
     if (!hasCanvasBg) {
       errors.push({ kind: 'transparent-bg', detail: 'Missing full-canvas opaque white/light background <rect>.' });
     }
     if (electricHits.size > 0) {
       warnings.push({ kind: 'electric-color', detail: \`Detected high-saturation electric UI color(s) [\${[...electricHits].join(', ')}]; use Crisp Sapphire (#1E5AA8) or Journal Bright (#1864A8).\` });
+    }
+    if (wideSolidBricks.length > 0) {
+      warnings.push({
+        kind: 'wide-solid-brick',
+        detail: \`Found \${wideSolidBricks.length} wide solid dark/saturated rectangle(s) [\${wideSolidBricks.slice(0, 4).join(', ')}]; replace wide solid white-text bars with soft tinted pills + deep ink.\`,
+      });
+    }
+    if (largeZoneHueFamilies.size >= 4) {
+      warnings.push({
+        kind: 'palette-overload',
+        detail: \`Large containers span \${largeZoneHueFamilies.size} chromatic hue families [\${[...largeZoneHueFamilies].join(', ')}]; keep 60-70% neutral slate + 1 primary hue + at most 1 secondary zone hue.\`,
+      });
     }
 
     // 3. Measure all visible <text> elements
@@ -141,6 +231,8 @@ function buildAuditExpression(allowAssets) {
     const fontSizes = [];
     const serifViolations = [];
     const midDotViolations = [];
+    const META_LEAK_RE = /\\b(crisp\\s+sapphire|journal\\s+bright|mode\\s+[1-4]|track\\s+[1-4])\\b/i;
+    const SI_UNIT_DOT_RE = /[ΩωA-Za-zµμ°]\\s*·\\s*[A-Za-zΩωµμ0-9⁻¹²³⁻]+/;
 
     for (const el of textEls) {
       const st = getComputedStyle(el);
@@ -167,7 +259,7 @@ function buildAuditExpression(allowAssets) {
         });
       }
 
-      // Enclosing container box overflow check
+      // Enclosing container box overflow check (escalate negative side clip < -1px to hard error)
       const cx = box.x + box.w / 2;
       const cy = box.y + box.h / 2;
       let parentRect = null;
@@ -184,7 +276,7 @@ function buildAuditExpression(allowAssets) {
         const ovR = (box.x + box.w) - (pb.x + pb.w);
         const ovT = pb.y - box.y;
         const ovB = (box.y + box.h) - (pb.y + pb.h);
-        if (ovL > 3 || ovR > 3 || ovT > 3 || ovB > 3) {
+        if (ovL > 1.2 || ovR > 1.2 || ovT > 2.5 || ovB > 2.5) {
           errors.push({
             kind: 'box-overflow',
             label: label.slice(0, 40),
@@ -201,9 +293,17 @@ function buildAuditExpression(allowAssets) {
       if (fz > 0 && fz < 11) {
         warnings.push({ kind: 'tiny-font', label: label.slice(0, 40), detail: \`Tiny font \${fz.toFixed(1)}px (<11px) on "\${label.slice(0, 36)}"\` });
       }
-      if (label.includes('·') && label.length > 3) midDotViolations.push(label.slice(0, 32));
+      if (label.includes('·') && label.length > 3 && !SI_UNIT_DOT_RE.test(label)) {
+        midDotViolations.push(label.slice(0, 32));
+      }
       if (fz >= 18 && label.endsWith('。')) {
         warnings.push({ kind: 'title-fullstop', label: label.slice(0, 40), detail: \`Heading "\${label.slice(0, 36)}" ends with Chinese full stop '。'\` });
+      }
+      if (META_LEAK_RE.test(label)) {
+        warnings.push({ kind: 'meta-label-leak', label: label.slice(0, 40), detail: \`Internal palette/mode meta-label leaked into visible text: "\${label.slice(0, 48)}"\` });
+      }
+      if (fz >= 12.5 && label.includes('->')) {
+        warnings.push({ kind: 'ascii-arrow', label: label.slice(0, 40), detail: \`Raw ASCII '->' in visible label "\${label.slice(0, 48)}"; replace with Unicode '→'.\` });
       }
     }
 
@@ -244,10 +344,11 @@ function buildAuditExpression(allowAssets) {
       }
     }
 
+    const EXEMPT_CONN_ROLES = new Set(['chart-grid', 'axis', 'decorative', 'zoom-callout', 'micro-visual']);
     const connectors = [...svg.querySelectorAll('path, line, polyline')].filter((el) => {
-      if (el.closest('defs, marker, clipPath, mask')) return false;
+      if (el.closest('defs, marker, clipPath, mask, [data-role="micro-visual"]')) return false;
       const role = (el.getAttribute('data-role') || '').toLowerCase();
-      if (role === 'chart-grid' || role === 'axis' || role === 'decorative' || role === 'zoom-callout') return false;
+      if (EXEMPT_CONN_ROLES.has(role)) return false;
       const st = getComputedStyle(el);
       if (st.display === 'none' || st.visibility === 'hidden') return false;
       const tag = el.tagName.toLowerCase();
@@ -271,7 +372,6 @@ function buildAuditExpression(allowAssets) {
       const ctm = conn.getScreenCTM();
       if (!ctm || !svgCtm) continue;
 
-      // Detect accidental near-axis slant on straight <line> elements
       if (conn.tagName.toLowerCase() === 'line' && len >= 40) {
         const p0 = conn.getPointAtLength(0).matrixTransform(ctm);
         const p1 = conn.getPointAtLength(len).matrixTransform(ctm);
@@ -340,6 +440,7 @@ function buildAuditExpression(allowAssets) {
         connectorCrossings,
         embeddedImageCount: imgEls.length,
         embeddedAssetPct: Number(totalAssetPct.toFixed(1)),
+        chromaticZoneHueCount: largeZoneHueFamilies.size,
         minFontSize: sortedFz.length ? Number(sortedFz[0].toFixed(1)) : 0,
         medianFontSize: sortedFz.length ? Number(sortedFz[Math.floor(sortedFz.length / 2)].toFixed(1)) : 0,
         maxFontSize: sortedFz.length ? Number(sortedFz[sortedFz.length - 1].toFixed(1)) : 0,
@@ -386,7 +487,7 @@ async function main() {
     }, sid);
 
     const evalRes = await cdp.call('Runtime.evaluate', {
-      expression: buildAuditExpression(opts.allowAssets),
+      expression: buildAuditExpression(svgRaw, opts.allowAssets),
       returnByValue: true,
     }, sid);
     if (evalRes.exceptionDetails) throw new Error(`Audit eval failed: ${evalRes.exceptionDetails.text}`);

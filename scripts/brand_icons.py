@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Fetch genuine official brand & cloud SVG icons with local caching and base64 URI export.
+"""Fetch genuine official brand & cloud SVG icons with viewBox normalization,
+non-destructive manifest merging, safe local caching, and base64 URI injection.
 
 Sources queried in order (genuine original artwork, never recolored):
-1. Direct URL override (`alias=https://...`)
-2. Curated official CDN/raw SVG endpoints (Devicon colored marks, Wikimedia/brand repos, Lucide UI glyphs)
+1. Direct URL override (`alias=https://...`, never pollutes shared global cache)
+2. Curated official CDN SVG endpoints (Devicon, Dashboard Icons, Apache/CNCF marks)
 3. svgl.app public registry API (official modern dev/AI brand marks)
-
-Writes SVG files to --out and prints/saves manifest.json with ready-to-embed
-`data:image/svg+xml;base64,...` URIs for pure-SVG <image> embedding.
+4. Dashboard Icons CDN & SimpleIcons CDN fallbacks
 """
 
 from __future__ import annotations
@@ -26,51 +25,76 @@ from typing import Any
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 GLOBAL_CACHE = SKILL_ROOT / "data" / "icon_cache"
 
-# Reliable direct official colored SVG URLs (Devicon / official icon CDNs)
-DEVICON_MAP: dict[str, str] = {
-    "redis": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg",
-    "mysql": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg",
-    "postgresql": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",
-    "postgres": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg",
-    "mongodb": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg",
-    "sqlite": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg",
-    "kafka": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachekafka/apachekafka-original.svg",
-    "kubernetes": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-original.svg",
-    "k8s": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-original.svg",
-    "docker": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg",
-    "nginx": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nginx/nginx-original.svg",
-    "python": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
-    "java": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg",
-    "go": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
-    "rust": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg",
-    "typescript": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg",
-    "nodejs": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
-    "react": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
-    "nextjs": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
-    "vuejs": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vuejs/vuejs-original.svg",
-    "fastapi": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg",
-    "spring": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/spring/spring-original.svg",
-    "pytorch": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg",
-    "tensorflow": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg",
-    "github": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg",
-    "gitlab": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gitlab/gitlab-original.svg",
-    "prometheus": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/prometheus/prometheus-original.svg",
-    "grafana": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/grafana/grafana-original.svg",
-    "opentelemetry": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opentelemetry/opentelemetry-original.svg",
-    "otel": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opentelemetry/opentelemetry-original.svg",
-    "elasticsearch": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elasticsearch/elasticsearch-original.svg",
-    "cloudflare": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cloudflare/cloudflare-original.svg",
-    "aws": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-    "gcp": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg",
-    "azure": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg",
-    "terraform": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/terraform/terraform-original.svg",
-    "vercel": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg",
-    "supabase": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg",
-    "linux": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg",
-    "rabbitmq": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rabbitmq/rabbitmq-original.svg",
-    "grpc": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/grpc/grpc-original.svg",
-    "graphql": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg",
-    "clickhouse": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/clickhouse/clickhouse-original.svg",
+DEVICON_BASE = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons"
+DASHICON_BASE = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg"
+
+# Curated verified official colored SVG endpoints
+CURATED_MAP: dict[str, str] = {
+    "redis": f"{DEVICON_BASE}/redis/redis-original.svg",
+    "mysql": f"{DEVICON_BASE}/mysql/mysql-original.svg",
+    "postgresql": f"{DEVICON_BASE}/postgresql/postgresql-original.svg",
+    "postgres": f"{DEVICON_BASE}/postgresql/postgresql-original.svg",
+    "mongodb": f"{DEVICON_BASE}/mongodb/mongodb-original.svg",
+    "sqlite": f"{DEVICON_BASE}/sqlite/sqlite-original.svg",
+    "kafka": f"{DEVICON_BASE}/apachekafka/apachekafka-original.svg",
+    "flink": "https://cdn.simpleicons.org/apacheflink/E6526F",
+    "apacheflink": "https://cdn.simpleicons.org/apacheflink/E6526F",
+    "iceberg": f"{DASHICON_BASE}/apache-iceberg.svg",
+    "apacheiceberg": f"{DASHICON_BASE}/apache-iceberg.svg",
+    "minio": f"{DASHICON_BASE}/minio.svg",
+    "duckdb": "https://cdn.simpleicons.org/duckdb/FFF000",
+    "spark": f"{DEVICON_BASE}/apachespark/apachespark-original.svg",
+    "airflow": f"{DEVICON_BASE}/apacheairflow/apacheairflow-original.svg",
+    "clickhouse": f"{DEVICON_BASE}/clickhouse/clickhouse-original.svg",
+    "trino": "https://cdn.simpleicons.org/trino/DD00A1",
+    "dbt": "https://cdn.simpleicons.org/dbt/FF694B",
+    "snowflake": "https://cdn.simpleicons.org/snowflake/29B5E8",
+    "databricks": "https://cdn.simpleicons.org/databricks/FF3621",
+    "kubernetes": f"{DEVICON_BASE}/kubernetes/kubernetes-original.svg",
+    "k8s": f"{DEVICON_BASE}/kubernetes/kubernetes-original.svg",
+    "docker": f"{DEVICON_BASE}/docker/docker-original.svg",
+    "helm": f"{DEVICON_BASE}/helm/helm-original.svg",
+    "argocd": f"{DEVICON_BASE}/argocd/argocd-original.svg",
+    "nginx": f"{DEVICON_BASE}/nginx/nginx-original.svg",
+    "envoy": f"{DEVICON_BASE}/envoy/envoy-original.svg",
+    "traefik": f"{DEVICON_BASE}/traefikproxy/traefikproxy-original.svg",
+    "python": f"{DEVICON_BASE}/python/python-original.svg",
+    "pytest": f"{DEVICON_BASE}/pytest/pytest-original.svg",
+    "java": f"{DEVICON_BASE}/java/java-original.svg",
+    "go": f"{DEVICON_BASE}/go/go-original.svg",
+    "rust": f"{DEVICON_BASE}/rust/rust-original.svg",
+    "typescript": f"{DEVICON_BASE}/typescript/typescript-original.svg",
+    "nodejs": f"{DEVICON_BASE}/nodejs/nodejs-original.svg",
+    "react": f"{DEVICON_BASE}/react/react-original.svg",
+    "nextjs": f"{DEVICON_BASE}/nextjs/nextjs-original.svg",
+    "vuejs": f"{DEVICON_BASE}/vuejs/vuejs-original.svg",
+    "fastapi": f"{DEVICON_BASE}/fastapi/fastapi-original.svg",
+    "spring": f"{DEVICON_BASE}/spring/spring-original.svg",
+    "pytorch": f"{DEVICON_BASE}/pytorch/pytorch-original.svg",
+    "tensorflow": f"{DEVICON_BASE}/tensorflow/tensorflow-original.svg",
+    "nvidia": "https://cdn.simpleicons.org/nvidia/76B900",
+    "git": f"{DEVICON_BASE}/git/git-original.svg",
+    "github": f"{DEVICON_BASE}/github/github-original.svg",
+    "gitlab": f"{DEVICON_BASE}/gitlab/gitlab-original.svg",
+    "prometheus": f"{DEVICON_BASE}/prometheus/prometheus-original.svg",
+    "grafana": f"{DEVICON_BASE}/grafana/grafana-original.svg",
+    "opentelemetry": f"{DEVICON_BASE}/opentelemetry/opentelemetry-original.svg",
+    "otel": f"{DEVICON_BASE}/opentelemetry/opentelemetry-original.svg",
+    "elasticsearch": f"{DEVICON_BASE}/elasticsearch/elasticsearch-original.svg",
+    "cloudflare": f"{DEVICON_BASE}/cloudflare/cloudflare-original.svg",
+    "aws": f"{DEVICON_BASE}/amazonwebservices/amazonwebservices-original-wordmark.svg",
+    "gcp": f"{DEVICON_BASE}/googlecloud/googlecloud-original.svg",
+    "azure": f"{DEVICON_BASE}/azure/azure-original.svg",
+    "terraform": f"{DEVICON_BASE}/terraform/terraform-original.svg",
+    "vercel": f"{DEVICON_BASE}/vercel/vercel-original.svg",
+    "supabase": f"{DEVICON_BASE}/supabase/supabase-original.svg",
+    "linux": f"{DEVICON_BASE}/linux/linux-original.svg",
+    "rabbitmq": f"{DEVICON_BASE}/rabbitmq/rabbitmq-original.svg",
+    "nats": "https://cdn.simpleicons.org/natsdotio/27AAE1",
+    "grpc": f"{DEVICON_BASE}/grpc/grpc-original.svg",
+    "graphql": f"{DEVICON_BASE}/graphql/graphql-plain.svg",
+    "vault": f"{DEVICON_BASE}/vault/vault-original.svg",
+    "consul": f"{DEVICON_BASE}/consul/consul-original.svg",
 }
 
 SVGL_TITLE_ALIASES: dict[str, str] = {
@@ -88,6 +112,7 @@ SVGL_TITLE_ALIASES: dict[str, str] = {
     "ollama": "Ollama",
     "langchain": "LangChain",
     "vllm": "vLLM",
+    "duckdb": "DuckDB",
 }
 
 
@@ -107,7 +132,7 @@ def make_opener(proxy: str | None):
 
 
 def http_get(opener, url: str, timeout: int = 15) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "figure-studio-icon-fetcher/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "figure-studio-icon-fetcher/1.2"})
     with opener.open(req, timeout=timeout) as resp:
         return resp.read()
 
@@ -119,18 +144,33 @@ def query_svgl(opener, slug: str) -> tuple[str | None, str | None]:
         items = json.loads(http_get(opener, api_url, timeout=12).decode("utf-8"))
         if not isinstance(items, list) or not items:
             return None, None
-        # Prefer exact case-insensitive title match first
         picked = next((x for x in items if str(x.get("title", "")).lower() == search_term.lower()), items[0])
         route = picked.get("route")
-        if isinstance(route, dict):
-            svg_url = route.get("light") or route.get("dark")
-        else:
-            svg_url = route
+        svg_url = (route.get("light") or route.get("dark")) if isinstance(route, dict) else route
         if isinstance(svg_url, str) and svg_url.startswith("http"):
             return svg_url, f"svgl ({picked.get('title', slug)})"
     except Exception:
         return None, None
     return None, None
+
+
+def normalize_svg_viewbox(svg_text: str) -> str:
+    """Ensure the root <svg> has a valid viewBox so scaling inside <image> never clips."""
+    m_open = re.search(r"<svg\b[^>]*>", svg_text, re.I | re.S)
+    if not m_open:
+        return svg_text
+    tag = m_open.group(0)
+    if re.search(r"\bviewBox\s*=", tag, re.I):
+        return svg_text
+    mw = re.search(r'\bwidth\s*=\s*["\']\s*([\d.]+)\s*(?:px|pt)?\s*["\']', tag, re.I)
+    mh = re.search(r'\bheight\s*=\s*["\']\s*([\d.]+)\s*(?:px|pt)?\s*["\']', tag, re.I)
+    if mw and mh:
+        w, h = float(mw.group(1)), float(mh.group(1))
+        if w > 0 and h > 0:
+            vb_attr = f' viewBox="0 0 {w:g} {h:g}"'
+            patched = tag[:-1] + vb_attr + ">"
+            return svg_text[: m_open.start()] + patched + svg_text[m_open.end() :]
+    return svg_text
 
 
 def parse_svg_aspect(svg_text: str) -> dict[str, Any]:
@@ -151,12 +191,14 @@ def is_likely_white_only(svg_text: str) -> bool:
     return norm.issubset({"#fff", "#ffffff", "white", "rgb(255,255,255)"})
 
 
-def resolve_one(opener, raw_spec: str, out_dir: Path) -> dict[str, Any]:
+def resolve_one(opener, raw_spec: str, out_dir: Path, use_global_cache: bool = True) -> dict[str, Any]:
+    is_direct_url = False
     if "=" in raw_spec:
         alias, direct_url = raw_spec.split("=", 1)
         alias = alias.strip()
         slug = alias
         candidates = [(direct_url.strip(), "direct-url")]
+        is_direct_url = True
     elif ":" in raw_spec:
         alias, slug = raw_spec.split(":", 1)
         alias, slug = alias.strip(), slug.strip()
@@ -170,16 +212,15 @@ def resolve_one(opener, raw_spec: str, out_dir: Path) -> dict[str, Any]:
     cache_file = GLOBAL_CACHE / f"{re.sub(r'[^a-zA-Z0-9_\\-]', '_', slug.lower())}.svg"
     out_file = out_dir / f"{safe_name}.svg"
 
-    # Handle lucide/<icon> monochrome UI glyph shortcut
     if not candidates and slug.lower().startswith("lucide/"):
         glyph = slug.split("/", 1)[1].strip().lower()
         candidates.append((f"https://cdn.jsdelivr.net/npm/lucide-static@latest/icons/{glyph}.svg", f"lucide ({glyph})"))
 
-    # Use local cache first if present
-    if not candidates and cache_file.exists() and cache_file.stat().st_size > 80:
-        svg_bytes = cache_file.read_bytes()
+    # Use local cache first when enabled and not an explicit direct-url override
+    if use_global_cache and not is_direct_url and not candidates and cache_file.exists() and cache_file.stat().st_size > 80:
+        txt = normalize_svg_viewbox(cache_file.read_text(encoding="utf-8", errors="replace"))
+        svg_bytes = txt.encode("utf-8")
         out_file.write_bytes(svg_bytes)
-        txt = svg_bytes.decode("utf-8", errors="replace")
         b64 = base64.b64encode(svg_bytes).decode("ascii")
         return {
             "alias": alias,
@@ -192,21 +233,25 @@ def resolve_one(opener, raw_spec: str, out_dir: Path) -> dict[str, Any]:
             "data_uri": f"data:image/svg+xml;base64,{b64}",
         }
 
-    # Build source chain: svgl for modern AI/SaaS marks + Devicon CDN
+    # Multi-registry fallback chain
     if not candidates:
         low = slug.lower()
         if low in SVGL_TITLE_ALIASES:
             svgl_url, svgl_src = query_svgl(opener, low)
             if svgl_url:
                 candidates.append((svgl_url, svgl_src or "svgl"))
-        if low in DEVICON_MAP:
-            candidates.append((DEVICON_MAP[low], "devicon"))
+        if low in CURATED_MAP:
+            candidates.append((CURATED_MAP[low], "curated"))
         else:
-            candidates.append((f"https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/{low}/{low}-original.svg", "devicon"))
+            candidates.append((f"{DEVICON_BASE}/{low}/{low}-original.svg", "devicon"))
+            candidates.append((f"{DASHICON_BASE}/{low}.svg", "dashboard-icons"))
         if low not in SVGL_TITLE_ALIASES:
             svgl_url, svgl_src = query_svgl(opener, low)
             if svgl_url:
                 candidates.append((svgl_url, svgl_src or "svgl"))
+        simple_slug = re.sub(r"[^a-z0-9]", "", low)
+        if simple_slug:
+            candidates.append((f"https://cdn.simpleicons.org/{simple_slug}", "simpleicons"))
 
     last_err = "no matching source"
     for url, src in candidates:
@@ -216,10 +261,13 @@ def resolve_one(opener, raw_spec: str, out_dir: Path) -> dict[str, Any]:
             if "<svg" not in txt.lower():
                 last_err = f"non-svg payload from {url}"
                 continue
-            GLOBAL_CACHE.mkdir(parents=True, exist_ok=True)
-            cache_file.write_bytes(raw)
-            out_file.write_bytes(raw)
-            b64 = base64.b64encode(raw).decode("ascii")
+            txt = normalize_svg_viewbox(txt)
+            norm_bytes = txt.encode("utf-8")
+            if use_global_cache and not is_direct_url:
+                GLOBAL_CACHE.mkdir(parents=True, exist_ok=True)
+                cache_file.write_bytes(norm_bytes)
+            out_file.write_bytes(norm_bytes)
+            b64 = base64.b64encode(norm_bytes).decode("ascii")
             return {
                 "alias": alias,
                 "slug": slug,
@@ -238,10 +286,11 @@ def resolve_one(opener, raw_spec: str, out_dir: Path) -> dict[str, Any]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Fetch genuine official SVG brand icons (and optionally inject {{ICON_<alias>}} into SVG).")
+    parser = argparse.ArgumentParser(description="Fetch genuine official SVG brand icons (with viewBox normalization and --inject).")
     parser.add_argument("--out", "-o", required=True, help="Output directory for downloaded SVGs & manifest.json.")
     parser.add_argument("--proxy", default=None, help="Optional HTTP proxy URL.")
     parser.add_argument("--inject", default="", help="Optional SVG file path: replaces {{ICON_<alias>}} placeholders using manifest.json.")
+    parser.add_argument("--no-global-cache", action="store_true", help="Do not read from or write to the shared skill icon cache.")
     parser.add_argument("specs", nargs="*", help="Specs like 'redis', 'alias:slug', 'lucide/shield', or 'name=URL'.")
     args = parser.parse_args()
 
@@ -249,19 +298,35 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "manifest.json"
 
+    existing_icons: dict[str, Any] = {}
+    if manifest_path.exists():
+        try:
+            existing_icons = json.loads(manifest_path.read_text(encoding="utf-8")).get("icons", {})
+        except Exception:
+            existing_icons = {}
+
     if args.specs:
         opener = make_opener(detect_proxy(args.proxy))
-        results = [resolve_one(opener, spec, out_dir) for spec in args.specs]
+        new_results = [resolve_one(opener, spec, out_dir, use_global_cache=not args.no_global_cache) for spec in args.specs]
+        merged_icons = dict(existing_icons)
+        for r in new_results:
+            merged_icons[r["alias"]] = r
+        results = list(merged_icons.values())
         manifest = {
             "out_dir": str(out_dir.resolve()),
-            "ok_count": sum(1 for r in results if r["ok"]),
+            "ok_count": sum(1 for r in results if r.get("ok")),
             "total": len(results),
-            "icons": {r["alias"]: r for r in results},
+            "icons": merged_icons,
         }
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    elif manifest_path.exists():
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        results = list(manifest.get("icons", {}).values())
+    elif existing_icons:
+        results = list(existing_icons.values())
+        manifest = {
+            "out_dir": str(out_dir.resolve()),
+            "ok_count": sum(1 for r in results if r.get("ok")),
+            "total": len(results),
+            "icons": existing_icons,
+        }
     else:
         print("ERROR: provide icon specs or an existing manifest.json with --inject", file=sys.stderr)
         return 1
@@ -281,17 +346,13 @@ def main() -> int:
                     injected_count += 1
         svg_p.write_text(svg_txt, encoding="utf-8")
 
-    # Compact console summary (omit long base64 data_uri from stdout to save agent context)
     summary = {
         "out_dir": manifest["out_dir"],
         "manifest": str(manifest_path.resolve()),
         "ok_count": manifest["ok_count"],
         "total": manifest["total"],
         "injected_placeholders": injected_count,
-        "icons": [
-            {k: v for k, v in r.items() if k != "data_uri"}
-            for r in results
-        ],
+        "icons": [{k: v for k, v in r.items() if k != "data_uri"} for r in results],
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if manifest["ok_count"] > 0 else 1

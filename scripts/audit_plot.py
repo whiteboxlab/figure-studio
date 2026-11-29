@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit Mode 3 publication statistical plots: provenance, DPI, editable SVG, sans-serif."""
+"""Audit Mode 3 publication statistical plots: provenance, DPI, editable SVG, sans-serif, and glyph integrity."""
 
 from __future__ import annotations
 
@@ -12,7 +12,10 @@ from pathlib import Path
 
 from PIL import Image, ImageStat
 
-SERIF_RE = re.compile(r"\b(times|georgia|cambria|garamond|palatino|simsun|songti|mingliu|computer modern|serif)\b", re.I)
+SERIF_RE = re.compile(
+    r"\b(times|georgia|cambria|garamond|palatino|simsun|songti|mingliu|computer modern|cmr\d+|cmmi\d+|serif)\b",
+    re.I,
+)
 
 
 def run_audit(svg_path: Path, png_path: Path, prov_path: Path) -> dict:
@@ -54,7 +57,7 @@ def run_audit(svg_path: Path, png_path: Path, prov_path: Path) -> dict:
             if mean_l < 150:
                 warnings.append({"kind": "dark-bg", "detail": f"Plot luminance is unusually dark (mean={mean_l}); verify pure white background."})
 
-    # 3. SVG XML validity, editable <text>, sans-serif enforcement
+    # 3. SVG XML validity, editable <text>, sans-serif & missing-glyph checks
     if not svg_path.exists():
         errors.append({"kind": "missing-svg", "detail": f"SVG output not found: {svg_path}"})
     else:
@@ -65,12 +68,16 @@ def run_audit(svg_path: Path, png_path: Path, prov_path: Path) -> dict:
             stats["svgTextNodes"] = len(text_nodes)
             if len(text_nodes) < 3:
                 errors.append({"kind": "outlined-text", "detail": f"SVG contains only {len(text_nodes)} <text> nodes; set rcParams['svg.fonttype'] = 'none' so labels stay editable."})
-            # Check serif declarations ONLY inside font-family style/attributes (never false-hit prose words like "times")
+            # Check serif declarations ONLY inside font-family style/attributes
             ff_matches = re.findall(r'font-family\s*[:=]\s*["\']?([^;"\']+)', raw, flags=re.I)
             ff_blob = " ".join(re.sub(r"sans-serif", "", m, flags=re.I) for m in ff_matches)
             serif_hits = sorted(set(SERIF_RE.findall(ff_blob)))
             if serif_hits:
                 errors.append({"kind": "serif-font", "detail": f"Forbidden serif font reference found in SVG font-family: {serif_hits}"})
+            # Check replacement / tofu glyph characters inside visible text
+            bad_glyphs = ["".join(el.itertext()).strip()[:40] for el in text_nodes if "\ufffd" in "".join(el.itertext()) or "\u25a1" in "".join(el.itertext())]
+            if bad_glyphs:
+                errors.append({"kind": "missing-glyph", "detail": f"Missing-glyph tofu/replacement character detected in SVG text: {bad_glyphs[:3]}"})
         except Exception as exc:
             errors.append({"kind": "invalid-svg", "detail": f"SVG XML parse failed: {exc}"})
 
@@ -80,7 +87,7 @@ def run_audit(svg_path: Path, png_path: Path, prov_path: Path) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit Track 3 statistical plot deliverables.")
+    parser = argparse.ArgumentParser(description="Audit Mode 3 statistical plot deliverables.")
     parser.add_argument("--svg", required=True)
     parser.add_argument("--png", required=True)
     parser.add_argument("--provenance", required=True)

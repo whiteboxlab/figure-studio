@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural, geometry, and typography auditor + blocking PNG exporter for Mode 4 .drawio files."""
+"""Structural, geometry, container-overlap, node-occlusion, and typography auditor + blocking PNG exporter for Mode 4 .drawio files."""
 
 from __future__ import annotations
 
@@ -41,6 +41,12 @@ def find_drawio_exe() -> str | None:
     return None
 
 
+def _overlap(a: tuple[float, float, float, float], b: tuple[float, float, float, float]) -> tuple[float, float]:
+    ix = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+    iy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    return ix, iy
+
+
 def audit_drawio(path: Path) -> dict:
     errors: list[dict] = []
     warnings: list[dict] = []
@@ -69,7 +75,6 @@ def audit_drawio(path: Path) -> dict:
 
         style = c.attrib.get("style", "")
         val = strip_html(c.attrib.get("value", ""))
-        # Serif check (strip sans-serif first)
         if SERIF_RE.search(re.sub(r"sans-serif", "", style, flags=re.I)):
             errors.append({"kind": "serif-font", "detail": f"Cell '{cid}' uses forbidden serif font in style."})
 
@@ -108,7 +113,7 @@ def audit_drawio(path: Path) -> dict:
                 if len(val) > 95:
                     warnings.append({"kind": "prose-bloat", "detail": f"Node '{cid}' label has {len(val)} chars (>95); keep labels concise."})
 
-    # Compute absolute coordinates for overlap checks
+    # Compute absolute coordinates & parent ancestry for all vertices
     def abs_box(vid: str) -> tuple[float, float, float, float]:
         v = vertices[vid]
         ax, ay = v["x"], v["y"]
@@ -121,22 +126,57 @@ def audit_drawio(path: Path) -> dict:
             guard += 1
         return (ax, ay, v["w"], v["h"])
 
-    leaf_ids = [vid for vid, v in vertices.items() if not v["is_container"] and not v["is_text"]]
-    abs_boxes = {vid: abs_box(vid) for vid in leaf_ids}
+    def ancestors(vid: str) -> set[str]:
+        res: set[str] = set()
+        p = vertices[vid]["parent"]
+        guard = 0
+        while p in vertices and guard < 10:
+            res.add(p)
+            p = vertices[p]["parent"]
+            guard += 1
+        return res
 
+    all_abs = {vid: abs_box(vid) for vid in vertices}
+    leaf_ids = [vid for vid, v in vertices.items() if not v["is_container"] and not v["is_text"]]
+    container_ids = [vid for vid, v in vertices.items() if v["is_container"]]
+
+    # 1. Leaf-to-leaf overlap check
     for i in range(len(leaf_ids)):
         for j in range(i + 1, len(leaf_ids)):
-            a = abs_boxes[leaf_ids[i]]
-            b = abs_boxes[leaf_ids[j]]
-            ix = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
-            iy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+            ix, iy = _overlap(all_abs[leaf_ids[i]], all_abs[leaf_ids[j]])
             if ix > 2 and iy > 2:
                 errors.append({
                     "kind": "node-overlap",
                     "detail": f"Nodes '{leaf_ids[i]}' and '{leaf_ids[j]}' overlap by {round(ix)}x{round(iy)}px.",
                 })
 
-    # Validate edge endpoints and detect colliding shared ports on the same node face
+    # 2. Non-nested container-to-container overlap check
+    for i in range(len(container_ids)):
+        for j in range(i + 1, len(container_ids)):
+            ci, cj = container_ids[i], container_ids[j]
+            if ci in ancestors(cj) or cj in ancestors(ci):
+                continue
+            ix, iy = _overlap(all_abs[ci], all_abs[cj])
+            if ix > 4 and iy > 4:
+                errors.append({
+                    "kind": "container-overlap",
+                    "detail": f"Containers '{ci}' and '{cj}' overlap by {round(ix)}x{round(iy)}px (risk of occluding child nodes).",
+                })
+
+    # 3. Non-ancestor container occluding a leaf node
+    for lid in leaf_ids:
+        l_anc = ancestors(lid)
+        for cid in container_ids:
+            if cid in l_anc:
+                continue
+            ix, iy = _overlap(all_abs[lid], all_abs[cid])
+            if ix > 4 and iy > 4:
+                errors.append({
+                    "kind": "container-occludes-node",
+                    "detail": f"Container '{cid}' intersects non-member node '{lid}' by {round(ix)}x{round(iy)}px.",
+                })
+
+    # 4. Edge endpoint validity & colliding shared ports
     port_usage: dict[tuple[str, str, str, str], list[str]] = {}
     for e in edges:
         if e["source"] and e["source"] not in seen_ids:
@@ -159,7 +199,7 @@ def audit_drawio(path: Path) -> dict:
 
     stats = {
         "vertexCount": len(leaf_ids),
-        "containerCount": sum(1 for v in vertices.values() if v["is_container"]),
+        "containerCount": len(container_ids),
         "edgeCount": len(edges),
         "errorCount": len(errors),
         "warningCount": len(warnings),
@@ -168,7 +208,7 @@ def audit_drawio(path: Path) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit .drawio XML and optionally export PNG via draw.io CLI.")
+    parser = argparse.ArgumentParser(description="Audit .drawio XML (including container overlap & occlusion) and optionally export PNG.")
     parser.add_argument("input", help="Path to .drawio file.")
     parser.add_argument("--json-out", default="", help="Optional JSON audit report path.")
     parser.add_argument("--render-png", default="", help="Optional path to render draft PNG via local draw.io binary.")

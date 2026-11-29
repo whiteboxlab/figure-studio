@@ -325,6 +325,23 @@
     "keywords": ["cicd", "deploy", "canary", "release", "github-actions", "docker", "helm", "argocd", "rollback", "发布", "灰度", "流水线", "持续集成"]
   },
   {
+    "id": "eng-multi-region-dr",
+    "domain": "engineering",
+    "category": "architecture",
+    "title": "Active-Active Multi-Region & Geo-DR Architecture with Failover State Machine",
+    "aspect": "16:10",
+    "canvas": [1600, 960],
+    "zones": [
+      {"name": "Global Ingress & GSLB Traffic Steering", "ratio_h": 0.17, "role": "ingress", "position": "top-full"},
+      {"name": "Primary Region Active-Active Core (Zone A + Zone B, Sync Raft RPO=0)", "ratio_w": 0.72, "role": "hero", "position": "mid-left"},
+      {"name": "Remote Geo-DR Region (Zone C, Async Replication)", "ratio_w": 0.28, "role": "dr", "position": "mid-right"},
+      {"name": "Failover State Machine & Confirmed SLA Strip", "ratio_h": 0.21, "role": "failover", "position": "bottom-full"}
+    ],
+    "flow": "top GSLB steers traffic across active-active zones linked by sync replication while async log shipping feeds geo-DR; bottom rail depicts 4-state failover and recovery loop",
+    "micro_visuals": ["ring-buffer-glyph", "stacked-replicas", "cylinder-datastore", "failover-fsm-strip"],
+    "keywords": ["multi-region", "active-active", "dr", "disaster-recovery", "failover", "raft", "rpo", "rto", "gslb", "两地三中心", "双活", "多活", "异地灾备", "容灾", "切流"]
+  },
+  {
     "id": "ana-quadrant-matrix",
     "domain": "analytical",
     "category": "quadrant",

@@ -45,7 +45,7 @@ def estimate_border_bg(im: Image.Image) -> tuple[int, int, int]:
     return (rs[mid], gs[mid], bs[mid])
 
 
-def flood_remove_backdrop(im: Image.Image, tol: int = 24, soft_band: int = 18) -> tuple[Image.Image, dict]:
+def flood_remove_backdrop(im: Image.Image, tol: int = 20, soft_band: int = 18) -> tuple[Image.Image, dict]:
     rgba = im.convert("RGBA")
     w, h = rgba.size
     px = rgba.load()
@@ -85,7 +85,6 @@ def flood_remove_backdrop(im: Image.Image, tol: int = 24, soft_band: int = 18) -
                     bg_mask[nidx] = 1
                     q.append((nx, ny))
 
-    # Clear confirmed exterior background and gently feather 1px border transition
     cleared = 0
     for y in range(h):
         row_off = y * w
@@ -95,7 +94,6 @@ def flood_remove_backdrop(im: Image.Image, tol: int = 24, soft_band: int = 18) -
                 px[x, y] = (0, 0, 0, 0)
                 cleared += 1
             else:
-                # Check if touching removed backdrop for anti-aliased edge softening
                 touching = (
                     (x > 0 and bg_mask[idx - 1])
                     or (x + 1 < w and bg_mask[idx + 1])
@@ -120,7 +118,6 @@ def flood_remove_backdrop(im: Image.Image, tol: int = 24, soft_band: int = 18) -
     else:
         cropped = rgba
 
-    # Count remaining opaque pixels and semi-bright rim pixels for edge halo scoring
     cw, ch = cropped.size
     cpx = cropped.load()
     opaque = 0
@@ -153,9 +150,9 @@ def main() -> int:
     parser.add_argument("input", help="Path to raw generated PNG/JPG image.")
     parser.add_argument("--out", "-o", required=True, help="Output transparent PNG path.")
     parser.add_argument("--json-out", default="", help="Optional JSON metadata path (includes base64 data URI).")
-    parser.add_argument("--inject", default="", help="Optional SVG file to inject data_uri into.")
+    parser.add_argument("--inject", default="", help="Optional SVG file to inject data_uri into (fails fast if missing or placeholder unmatched).")
     parser.add_argument("--placeholder", default="{{ASSET_DATA_URI}}", help="Placeholder string to replace when --inject is set.")
-    parser.add_argument("--tol", type=int, default=20, help="RGB tolerance around estimated border backdrop (use 10-16 for bright white-bodied 3D renders).")
+    parser.add_argument("--tol", type=int, default=20, help="RGB tolerance around estimated border backdrop (use 10-14 for bright white-bodied 3D renders).")
     parser.add_argument("--max-dim", type=int, default=900, help="Resize longest side down to max-dim for lean SVG.")
     args = parser.parse_args()
 
@@ -169,9 +166,7 @@ def main() -> int:
 
     if max(cleaned.size) > args.max_dim:
         cleaned.thumbnail((args.max_dim, args.max_dim), Image.Resampling.LANCZOS)
-        stats["final_size"] = list(cleaned.size)
-    else:
-        stats["final_size"] = list(cleaned.size)
+    stats["final_size"] = list(cleaned.size)
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -193,13 +188,18 @@ def main() -> int:
 
     if args.inject:
         svg_p = Path(args.inject)
-        if svg_p.exists():
-            svg_txt = svg_p.read_text(encoding="utf-8")
-            if args.placeholder in svg_txt:
-                svg_p.write_text(svg_txt.replace(args.placeholder, full_meta["data_uri"]), encoding="utf-8")
-                full_meta["injected_into"] = str(svg_p.resolve())
+        if not svg_p.exists():
+            print(f"ERROR: SVG file not found for --inject: {svg_p}", file=sys.stderr)
+            return 1
+        svg_txt = svg_p.read_text(encoding="utf-8")
+        hit_count = svg_txt.count(args.placeholder)
+        if hit_count == 0:
+            print(f"ERROR: placeholder {args.placeholder!r} not found in {svg_p}", file=sys.stderr)
+            return 1
+        svg_p.write_text(svg_txt.replace(args.placeholder, full_meta["data_uri"]), encoding="utf-8")
+        full_meta["injected_into"] = str(svg_p.resolve())
+        full_meta["injected_count"] = hit_count
 
-    # Print without huge base64 blob
     console_meta = {k: v for k, v in full_meta.items() if k != "data_uri"}
     console_meta["json_out"] = str(Path(args.json_out).resolve()) if args.json_out else None
     print(json.dumps(console_meta, ensure_ascii=False, indent=2))
